@@ -24,5 +24,6 @@ dist-ssr
 *.sw?
 
 .alta/tasks
+.alta/plans
 
 tmp
