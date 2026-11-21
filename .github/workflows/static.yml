@@ -31,12 +31,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - uses: oven-sh/setup-bun@v1
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: ".bun-version"
 
       - name: Build
         run: |
-          bun install
-          bun run build:version
+          bun install --frozen-lockfile
+          bun run version
           bun run build
 
       - name: Setup Pages

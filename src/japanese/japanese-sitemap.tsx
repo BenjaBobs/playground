@@ -1,5 +1,5 @@
 import { KanaTablePage } from "@src/japanese/kana-table/KanaTable";
-import { RouteDefinition } from "src/shared/navigation/sitemap";
+import { RouteDefinition } from "@src/shared/navigation/sitemap";
 import { VerbTeForm } from "@src/japanese/systems/verbs/forms/VerbTeForm";
 import { SystemsOverview } from "@src/japanese/systems/SystemsOverview";
 import { VerbsOverview } from "@src/japanese/systems/verbs/VerbsOverview";

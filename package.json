@@ -3,12 +3,14 @@
   "private": false,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": "1.4.5"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && cp dist/index.html dist/404.html",
-    "build:version": "git log -n 1 --pretty=\"format:%H %aD\" > src/version.txt",
-    "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite build && vite preview"
+    "build": "bun check && vite build && cp dist/index.html dist/404.html",
+    "version": "git log -n 1 --pretty=\"format:%H %aD\" > src/version.txt"
   },
   "dependencies": {
     "@react-beyond/hoc": "1.1.2",
@@ -20,18 +22,12 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
+    "@types/bun": "1.4.5",
     "@types/react": "18.3.4",
     "@types/react-dom": "18.3.0",
-    "@typescript-eslint/eslint-plugin": "8.2.0",
-    "@typescript-eslint/parser": "8.2.0",
     "@vitejs/plugin-react": "^4.3.1",
-    "eslint": "9.9.1",
-    "eslint-plugin-react-hooks": "4.6.2",
-    "eslint-plugin-react-refresh": "0.4.11",
     "postcss-nested": "6.2.0",
     "sass": "1.77.8",
-    "typescript": "5.5.4",
-    "vite": "5.4.2",
-    "vite-plugin-checker": "^0.7.2"
+    "vite": "5.4.2"
   }
 }

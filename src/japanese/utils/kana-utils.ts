@@ -1,4 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace KanaUtils {
   export function toRomaji(input: string) {
     return transpileLangSymbol(romajiLookup, 3, input);
@@ -26,7 +25,9 @@ export namespace KanaUtils {
   }
 }
 
-(window as any).KanaUtils = KanaUtils;
+if (typeof window !== "undefined") {
+  (window as any).KanaUtils = KanaUtils;
+}
 
 function transpileLangSymbol(
   lookup: Map<string, string>,
