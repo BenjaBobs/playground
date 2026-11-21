@@ -1,5 +1,5 @@
 import React, { PropsWithChildren, useState } from "react";
-import "@src/common/windows/dropdown/Dropdown.scss";
+import "@src/common/windows/dropdown/Dropdown.css";
 import { Wdw } from "@src/common/windows/wdw/Wdw";
 
 export function Dropdown(

@@ -1,0 +1,91 @@
+.kana-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  font-size: 1vh;
+}
+.kana-table * {
+  box-sizing: border-box;
+}
+.kana-table .kana-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 1fr repeat(5, minmax(1%, 5fr));
+  grid-template-rows: repeat(12, minmax(1%, auto));
+  gap: 1em;
+  flex-grow: 1;
+  flex-basis: 100%;
+}
+.kana-table .elevate {
+  box-shadow: 0 0.1em 0.15em 0.05em rgba(0, 0, 0, 0.5);
+}
+.kana-table .kana-cell-ghost {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.kana-table .kana-column-ghost {
+  z-index: 1;
+}
+.kana-table .cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  font-size: 1.3em;
+}
+.kana-table .cell.header {
+  align-items: center;
+  font-weight: bold;
+  font-size: 2em;
+}
+.kana-table .cell.konsonant {
+  align-items: end;
+  font-weight: bold;
+  grid-column: 1/2;
+  font-size: 2em;
+}
+.kana-table .cell.kana {
+  background: oklch(0.8 0.1 var(--hue));
+}
+.kana-table .cell .romaji {
+  color: rgb(70, 70, 70);
+}
+.kana-table .cell > * {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.kana-table.no-romaji .romaji {
+  display: none;
+}
+.kana-table .kana-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 2px;
+  width: 100%;
+}
+.kana-table .hiragana {
+  width: 100%;
+  text-align: center;
+}
+.kana-table .katakana {
+  width: 100%;
+  text-align: center;
+}
+.kana-table.no-hiragana .hiragana {
+  display: none;
+}
+.kana-table.no-katakana .katakana {
+  display: none;
+}
+.kana-table .dakuten-row {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+.kana-table .handakuten-row {
+  background-color: rgba(0, 0, 0, 0.1);
+}

@@ -1,0 +1,12 @@
+.\/japanese em {
+  font-style: italic;
+}
+.\/japanese strong {
+  font-weight: bold;
+  filter: brightness(1.5);
+}
+.\/japanese del,
+.\/japanese s {
+  color: red;
+  opacity: 0.5;
+}

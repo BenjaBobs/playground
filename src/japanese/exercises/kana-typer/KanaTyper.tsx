@@ -5,7 +5,7 @@ import { SyntheticEvent, useEffect } from "react";
 import { Dropdown } from "@src/common/windows/dropdown/Dropdown";
 import { CheckBox } from "@src/common/input/checkbox/CheckBox";
 import { Flex } from "@src/common/flex/flex";
-import "./KanaTyper.scss";
+import "./KanaTyper.css";
 
 type TypedKana = {
   idx: number;

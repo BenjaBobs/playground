@@ -3,12 +3,10 @@
     display: none;
   }
 }
-
 @font-face {
   font-family: "Noto Sans JP";
   src: url(Noto+Sans+JP.woff2) format("woff2");
 }
-
 input,
 button,
 textarea,
@@ -19,9 +17,10 @@ select {
 body {
   margin: 0;
   font-family: "Noto Sans JP", sans-serif;
-
-  // make default font size for phones more bearable
-  @media (orientation: portrait) {
+}
+/* Make the default font size more bearable on portrait screens. */
+@media (orientation: portrait) {
+  body {
     font-size: 1.5vh;
   }
 }
@@ -41,9 +40,8 @@ p {
   transition:
     text-decoration 0.2s,
     filter 0.2s;
-
-  &:hover {
-    text-decoration: underline;
-    filter: brightness(2);
-  }
+}
+.clickable:hover {
+  text-decoration: underline;
+  filter: brightness(2);
 }

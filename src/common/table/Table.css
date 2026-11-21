@@ -1,0 +1,18 @@
+.table {
+  table-layout: auto;
+  border-spacing: 0px;
+}
+.table .header {
+  font-weight: bold;
+  box-shadow: 0 1px 2px 1px rgba(0, 0, 0, 0.25);
+}
+.table .header .cell {
+  padding: 0.5em;
+}
+.table .body {
+  box-shadow: 0 1px 3px 0px rgba(0, 0, 0, 0.25);
+}
+.table .body .row .cell {
+  padding: 0.5em;
+  text-align: center;
+}

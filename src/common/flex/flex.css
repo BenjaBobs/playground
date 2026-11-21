@@ -1,0 +1,51 @@
+.flex {
+  display: flex;
+}
+.flex.slim {
+  width: fit-content;
+  height: fit-content;
+}
+.flex.full {
+  width: 100%;
+  height: 100%;
+}
+.flex.center {
+  justify-content: center;
+  align-items: center;
+}
+.flex.dir-up {
+  flex-direction: column-reverse;
+}
+.flex.dir-down {
+  flex-direction: column;
+}
+.flex.dir-left {
+  flex-direction: row-reverse;
+}
+.flex.dir-right {
+  flex-direction: row;
+}
+.flex.just-start {
+  justify-content: flex-start;
+}
+.flex.just-end {
+  justify-content: flex-end;
+}
+.flex.just-center {
+  justify-content: center;
+}
+.flex.just-space-between {
+  justify-content: space-between;
+}
+.flex.just-space-around {
+  justify-content: space-around;
+}
+.flex.items-sizing-even > * {
+  flex-grow: 1;
+  flex-basis: 0;
+}
+.flex.items-placement-center > * {
+  align-self: center;
+  text-align: center;
+  vertical-align: middle;
+}

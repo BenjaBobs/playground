@@ -4,7 +4,7 @@ import {
   RouteDefinition,
   siteMap,
 } from "@src/shared/navigation/sitemap";
-import "@src/shared/navigation/nav-menu.scss";
+import "@src/shared/navigation/nav-menu.css";
 import { Nav } from "@src/shared/navigation/Nav";
 import { NavLink } from "@src/shared/navigation/NavLink";
 import { Link } from "@src/shared/navigation/Link";

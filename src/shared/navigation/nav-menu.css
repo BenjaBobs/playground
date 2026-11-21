@@ -1,0 +1,63 @@
+.nav-menu {
+  width: 100%;
+  height: 2rem;
+  line-height: 1rem;
+  position: relative;
+  background: white;
+}
+.nav-menu > * {
+  position: absolute;
+}
+
+.nav-menu-option {
+  opacity: 0.8;
+  height: 1rem;
+}
+.nav-menu-option:hover {
+  opacity: 1;
+}
+
+.nav-menu-breadcrumb {
+  height: 100%;
+  text-wrap: nowrap;
+  background: white;
+}
+.nav-menu-breadcrumb > * {
+  height: 1rem;
+  padding-left: 0.2rem;
+  padding-right: 0.2rem;
+}
+.nav-menu-breadcrumb .nav-menu-branch-taken {
+  font-weight: bold;
+  transition: padding-bottom 0.2s 0.1s ease-in-out;
+}
+.nav-menu-breadcrumb:not(:hover) .nav-menu-branch-taken::after {
+  content: var(--route-count);
+  font-size: 0.5em;
+  line-height: 1em;
+  vertical-align: super;
+  color: blue;
+  margin-right: -0.5em;
+}
+.nav-menu-breadcrumb .nav-menu-branch-not-taken {
+  min-height: 0;
+  height: 0rem;
+  max-width: 0rem;
+  transition:
+    height 0.2s 0.1s ease-in-out,
+    transform 0.2s 0.1s ease-in-out,
+    max-width 0.2s 0.1s ease-in-out,
+    padding-bottom 0.2s 0.1s ease-in-out;
+  transform: scaleY(0);
+}
+.nav-menu-breadcrumb .nav-menu-branch-not-taken:hover {
+  font-weight: bold;
+}
+.nav-menu-breadcrumb:hover .nav-menu-branch-not-taken {
+  height: 1rem;
+  transform: scaleY(1);
+  max-width: 200px;
+}
+.nav-menu-breadcrumb:hover > * {
+  padding-bottom: 0.3rem;
+}

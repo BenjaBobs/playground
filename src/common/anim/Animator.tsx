@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-import "@src/common/anim/Animator.scss";
+import "@src/common/anim/Animator.css";
 import { useRefsPopulatedEffect } from "@src/common/hooks/useRefsPopulatedEffect";
 import { useCallback } from "react";
 

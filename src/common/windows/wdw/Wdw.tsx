@@ -5,7 +5,7 @@ import {
   useReducer,
   useRef,
 } from "react";
-import "@src/common/windows/wdw/Wdw.scss";
+import "@src/common/windows/wdw/Wdw.css";
 
 export function Wdw(
   props: PropsWithChildren<{

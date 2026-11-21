@@ -1,0 +1,14 @@
+.stack {
+  display: grid;
+  grid-template-areas: 1/1/2/2;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  justify-items: center;
+}
+.stack > * {
+  grid-area: 1/1/2/2;
+}
+.stack > .anim > * {
+  grid-area: 1/1/2/2;
+}

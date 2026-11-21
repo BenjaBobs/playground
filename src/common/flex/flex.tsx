@@ -1,5 +1,5 @@
 import { CSSProperties, MouseEventHandler, PropsWithChildren } from "react";
-import "@src/common/flex/flex.scss";
+import "@src/common/flex/flex.css";
 
 export function Flex(
   props: PropsWithChildren<{

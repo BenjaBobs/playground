@@ -4,7 +4,7 @@ import ReactDOM from "react-dom/client";
 import "@src/utils/extensions/Array";
 import "@src/utils/extensions/String";
 
-import "@src/program.scss";
+import "@src/program.css";
 import { Beyond } from "react-beyond";
 import { observer } from "mobx-react-lite";
 import { hoc } from "@react-beyond/hoc";

@@ -6,7 +6,7 @@ import {
   KanaRow,
   kanaRows,
 } from "@src/japanese/kana-table/KanaTable.data";
-import "@src/japanese/kana-table/KanaTable.scss";
+import "@src/japanese/kana-table/KanaTable.css";
 import React, { CSSProperties } from "react";
 
 const vowels = ["a", "i", "u", "e", "o"] as const;

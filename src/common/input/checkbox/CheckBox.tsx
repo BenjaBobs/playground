@@ -1,6 +1,6 @@
 import { Flex } from "@src/common/flex/flex";
 import { PropsWithChildren } from "react";
-import "@src/common/input/checkbox/CheckBox.scss";
+import "@src/common/input/checkbox/CheckBox.css";
 
 export function CheckBox(
   props: PropsWithChildren<{

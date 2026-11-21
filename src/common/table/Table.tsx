@@ -1,4 +1,4 @@
-import "@src/common/table/Table.scss";
+import "@src/common/table/Table.css";
 
 type ColumnDefinition<T> = {
   name: React.ReactNode;
