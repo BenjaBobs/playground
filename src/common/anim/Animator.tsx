@@ -62,7 +62,7 @@ function AnimationControls() {
       setProgress((progress) => {
         const newProgress = Math.min(
           1,
-          progress + 1 / animationState.duration / 100
+          progress + 1 / animationState.duration / 100,
         );
 
         if (newProgress === 1) stopAnimations();
@@ -96,7 +96,7 @@ function AnimationControls() {
           animationState.animations.forEach(
             (anim) =>
               (anim.currentTime =
-                evt.target.valueAsNumber * animationState.duration * 1000)
+                evt.target.valueAsNumber * animationState.duration * 1000),
           );
         }}
       />
@@ -116,7 +116,7 @@ export function Anim(
       fill?: "forwards" | "backwards" | "both" | "none";
       easing?: "ease-in-out" | "ease-in" | "ease-out" | "linear";
     }[];
-  }>
+  }>,
 ) {
   const selfRef = useRef<HTMLDivElement>(null);
   const animationState = useContext(animContext);
@@ -132,7 +132,7 @@ export function Anim(
           const accumulatedEndFrame: Keyframe = {
             ...setup.keyframes.reduce(
               (accum, next) => ({ ...accum, ...next }),
-              {}
+              {},
             ),
             offset: 1,
           };
@@ -150,7 +150,7 @@ export function Anim(
           animation.pause();
 
           return animation;
-        })
+        }),
       )
       .filter((x) => x !== null) as Animation[];
 

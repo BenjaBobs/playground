@@ -23,7 +23,7 @@ class ArrayGroup<TItem, TKey> extends Array<TItem> {
 Object.defineProperty(Array.prototype, "groupBy", {
   value: function <TItem, TKey>(
     this: TItem[],
-    selector: (item: TItem) => TKey
+    selector: (item: TItem) => TKey,
   ) {
     const groups = new Map<TKey, ArrayGroup<TItem, TKey>>();
 

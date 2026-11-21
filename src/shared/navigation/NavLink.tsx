@@ -8,7 +8,7 @@ export function NavLink(
     className?: (isMatch: boolean) => string | undefined;
     to: string;
     preventMobileInstaClick?: (isMatch: boolean) => boolean;
-  }>
+  }>,
 ) {
   const isMatch = Nav.isStartOfCurrentPath(props.to);
 

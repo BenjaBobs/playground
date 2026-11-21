@@ -19,7 +19,7 @@ function positionToGridArea(
   row: number,
   col: number,
   rowCount = 1,
-  colCount = 1
+  colCount = 1,
 ) {
   const rowStart = 1 + (rotated ? col : row);
   const rowEnd = rowStart + rowCount;
@@ -75,7 +75,7 @@ export function KanaTable(props: {
                   props.rotate,
                   0,
                   columnIdx,
-                  kanaRows.length + 1
+                  kanaRows.length + 1,
                 ),
                 ...props.ghostColStyle?.(column),
               }}
@@ -128,7 +128,7 @@ function KanaCell(props: {
   const gridArea = positionToGridArea(
     props.rotate,
     props.rowIndex + 1,
-    props.kanaIndex + 1
+    props.kanaIndex + 1,
   );
   if (!props.kana)
     return (

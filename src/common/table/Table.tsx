@@ -26,13 +26,13 @@ export function Table<T>(props: {
   columns: ColumnDefinition<T>[];
   style?: React.CSSProperties;
   cellStyle?: (
-    args: CellStyleArgs<T>
+    args: CellStyleArgs<T>,
   ) => React.CSSProperties | boolean | undefined;
   className?: string;
 }) {
   const totalWidth = props.columns.reduce(
     (acc, c) => acc + (typeof c.width === "number" ? c.width : 0),
-    0
+    0,
   );
 
   return (

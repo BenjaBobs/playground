@@ -64,10 +64,10 @@ export const JapaneseSiteMap = {
       nested: {
         kanaTyper: {
           menu: { name: "Kana Typer" },
-          element: <KanaTyper />
-        }
-      }
-    }
+          element: <KanaTyper />,
+        },
+      },
+    },
   },
 } satisfies RouteDefinition;
 

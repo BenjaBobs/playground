@@ -55,7 +55,8 @@ $height: 1rem;
     height: 0rem;
     max-width: 0rem;
 
-    transition: height $duration $delay ease-in-out,
+    transition:
+      height $duration $delay ease-in-out,
       transform $duration $delay ease-in-out,
       max-width $duration $delay ease-in-out,
       padding-bottom $duration $delay ease-in-out;

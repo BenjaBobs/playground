@@ -26,7 +26,7 @@ ReactDOM.createRoot(root).render(
         <SiteRouter />
       </RouteToClass>
     </Beyond>
-  </React.StrictMode>
+  </React.StrictMode>,
 );
 
 function RouteToClass(props: PropsWithChildren) {

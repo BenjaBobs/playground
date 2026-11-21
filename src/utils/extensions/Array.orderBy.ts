@@ -24,7 +24,7 @@ Object.defineProperty(Array.prototype, "orderBy", {
   value: function <T1, T2>(
     this: Array<T1>,
     selector: (item: T1) => T2,
-    dir?: "asc" | "desc"
+    dir?: "asc" | "desc",
   ) {
     if (!this.length) return [];
 

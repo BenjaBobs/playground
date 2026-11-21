@@ -180,8 +180,8 @@ export function AdjectivesOverview() {
               column.name === "い"
                 ? AdjectiveColors.i
                 : column.name === "な"
-                ? AdjectiveColors.na
-                : undefined,
+                  ? AdjectiveColors.na
+                  : undefined,
           };
         }}
         data={[

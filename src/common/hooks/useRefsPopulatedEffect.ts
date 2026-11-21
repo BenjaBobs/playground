@@ -3,7 +3,7 @@ import { EffectCallback, useEffect } from "react";
 
 export function useRefsPopulatedEffect(
   callback: EffectCallback,
-  refs: React.MutableRefObject<any>[]
+  refs: React.MutableRefObject<any>[],
 ) {
   const refData = useRef({
     intervalIdx: 0,

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 export function Md(props: { text: string | undefined }) {
   const cached = useMemo(
     () => (props.text ? marked(props.text) : undefined),
-    [props.text]
+    [props.text],
   );
 
   return cached !== undefined ? (

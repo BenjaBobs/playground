@@ -23,7 +23,7 @@ export function Flex(
     color?: string;
     bg?: CSSProperties["background"];
     border?: CSSProperties["border"];
-  }>
+  }>,
 ) {
   const classes = [
     "flex",

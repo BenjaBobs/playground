@@ -6,7 +6,7 @@ export function CheckBox(
   props: PropsWithChildren<{
     checked?: boolean;
     onChange?: (checked: boolean) => void;
-  }>
+  }>,
 ) {
   return (
     <Flex

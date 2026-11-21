@@ -43,8 +43,8 @@ export function useDevice() {
   return isMobile
     ? "mobile"
     : isTablet
-    ? "tablet"
-    : isDesktop
-    ? "desktop"
-    : "desktopBig";
+      ? "tablet"
+      : isDesktop
+        ? "desktop"
+        : "desktopBig";
 }

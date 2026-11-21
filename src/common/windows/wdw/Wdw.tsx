@@ -11,7 +11,7 @@ export function Wdw(
   props: PropsWithChildren<{
     keyframes?: Keyframe[];
     open?: boolean;
-  }>
+  }>,
 ) {
   const divRef = useRef<HTMLDivElement>(null);
   const rerender = useReducer((x) => !x, true)[1];
@@ -22,7 +22,7 @@ export function Wdw(
         ? new WdwAnimator(divRef.current, rerender, props.keyframes)
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [divRef.current]
+    [divRef.current],
   );
 
   useEffect(() => {
@@ -55,7 +55,7 @@ class WdwAnimator {
   constructor(
     readonly _div: HTMLDivElement,
     readonly _rerender: () => void,
-    readonly _keyframes?: Keyframe[]
+    readonly _keyframes?: Keyframe[],
   ) {
     if (!this._div) throw new Error("No div");
   }
@@ -98,7 +98,7 @@ class WdwAnimator {
         { transform: "scale(0.1, 1)", offset: 0.7 },
         { transform: "scale(1, 1)", offset: 1 },
       ],
-      { duration: 200, easing: "ease", fill: "both" }
+      { duration: 200, easing: "ease", fill: "both" },
     );
     this._anim.pause();
     this._anim.currentTime = 0;

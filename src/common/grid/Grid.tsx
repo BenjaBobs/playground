@@ -7,7 +7,7 @@ export function Grid(
     cols: string;
     rows?: string;
     gap?: number | [number, number];
-  }>
+  }>,
 ) {
   const gap = Array.isArray(props.gap)
     ? props.gap
@@ -35,7 +35,7 @@ export function GridItem(
     row: string;
     col: string;
     pad?: CSSProperties["padding"];
-  }>
+  }>,
 ) {
   const style: CSSProperties = {
     gridColumn: props.col,

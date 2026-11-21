@@ -9,7 +9,7 @@ export function Link(
     to: string;
     onClick?: (evt: React.MouseEvent<HTMLAnchorElement>) => void;
     preventMobileInstaClick?: boolean;
-  }>
+  }>,
 ) {
   const device = useDevice();
   const data = useRef<{ hoveredAt: number }>({ hoveredAt: 0 });
