@@ -27,6 +27,8 @@ Run `bun fmt` to apply formatting. `bun check` checks application code, the Vite
 
 Linting is temporarily disabled: the installed Bun version's native `lint` command does not work. No replacement linter is installed. Formatting and type checking are not substitutes for linting.
 
+Place test files beside their implementation, using names such as `kana-utils.test.ts` or `Component.test.tsx`. Bun scans the project normally; `bunfig.toml` excludes only the local reference prototypes in `tmp/`. Adopted prototype tests belong beside the modules they test. Colocated tests are checked separately from browser application code so Bun's test types do not become ambient application types.
+
 Tests use `bun:test` and run sequentially within each file. Do not enable `test.concurrent` or `--concurrent` for tests sharing React/browser globals. File-level parallelism is not enabled until isolation is verified. The current baseline tests exercise kana logic without a DOM.
 
 ## Production build
