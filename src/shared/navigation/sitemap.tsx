@@ -1,6 +1,4 @@
-import { CrochetingSiteMap } from "@src/crocheting/crocheting-sitemap";
 import { JapaneseSiteMap } from "@src/japanese/japanese-sitemap";
-import { MythicHeroesSitemap } from "@src/mythic-heroes/mythic-heroes-sitemap";
 import { Redirect } from "@src/shared/navigation/Redirect";
 import { Route } from "@src/shared/navigation/Route";
 import version from "@src/version.txt?raw";
@@ -38,8 +36,6 @@ export const siteMap = {
     ),
   },
   japanese: JapaneseSiteMap,
-  mythicHeroes: MythicHeroesSitemap,
-  crocheting: CrochetingSiteMap,
 } satisfies RouteDefinition["nested"];
 
 const siteRoutes: RouteDefinition[] = [];
