@@ -1,33 +1,39 @@
-import React, { PropsWithChildren } from "react";
-import ReactDOM from "react-dom/client";
-
 import "@src/utils/extensions/Array";
 import "@src/utils/extensions/String";
 
 import "@src/program.css";
+import React, { type PropsWithChildren } from "react";
+import ReactDOM from "react-dom/client";
 import { Beyond } from "react-beyond";
 import { observer } from "mobx-react-lite";
 import { hoc } from "@react-beyond/hoc";
 import { Nav } from "@src/shared/navigation/Nav";
-
 import { NavMenu } from "@src/shared/navigation/nav-menu";
 import { SiteRouter } from "@src/shared/navigation/sitemap";
+import { createAppServices } from "@src/app/createAppServices";
+import { ServiceProvider } from "@src/app/services/ServiceProvider";
 
-const root =
+const rootElement =
   document.getElementById("root") ??
   document.body.appendChild(document.createElement("div"));
-root.id = "root";
+rootElement.id = "root";
 
-ReactDOM.createRoot(root).render(
+const services = createAppServices(window);
+const root = ReactDOM.createRoot(rootElement);
+root.render(
   <React.StrictMode>
-    <Beyond features={[hoc(observer)]}>
-      <RouteToClass>
-        <NavMenu />
-        <SiteRouter />
-      </RouteToClass>
-    </Beyond>
+    <ServiceProvider services={services}>
+      <Beyond features={[hoc(observer)]}>
+        <RouteToClass>
+          <NavMenu />
+          <SiteRouter />
+        </RouteToClass>
+      </Beyond>
+    </ServiceProvider>
   </React.StrictMode>,
 );
+
+import.meta.hot?.dispose(() => root.unmount());
 
 function RouteToClass(props: PropsWithChildren) {
   const pathParts = Nav.path

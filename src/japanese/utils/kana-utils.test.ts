@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { KanaUtils } from "@src/japanese/utils/kana-utils";
 
 describe("kana transliteration", () => {
+  // Arrange
   test.each([
     ["あいうえお", "aiueo"],
     ["アイウエオ", "aiueo"],
@@ -10,40 +11,74 @@ describe("kana transliteration", () => {
     ["っかッカ", "kkakka"],
     ["あ ア a! 123", "a a a! 123"],
   ])("converts %s to romaji", (input, expected) => {
-    expect(KanaUtils.toRomaji(input)).toBe(expected);
+    // Act
+    const actual = KanaUtils.toRomaji(input);
+
+    // Assert
+    expect(actual).toBe(expected);
   });
 
+  // Arrange
   test.each([
     ["aiueo", "あいうえお", "アイウエオ"],
     ["kyashacha", "きゃしゃちゃ", "キャシャチャ"],
     ["kka", "っか", "ッカ"],
   ])("converts %s to both kana scripts", (input, hiragana, katakana) => {
-    expect(KanaUtils.toHiragana(input)).toBe(hiragana);
-    expect(KanaUtils.toKatakana(input)).toBe(katakana);
-    expect(KanaUtils.toHiragana(katakana)).toBe(hiragana);
-    expect(KanaUtils.toKatakana(hiragana)).toBe(katakana);
+    // Act
+    const hiraganaResult = KanaUtils.toHiragana(input);
+    const katakanaResult = KanaUtils.toKatakana(input);
+    const hiraganaFromKatakana = KanaUtils.toHiragana(katakana);
+    const katakanaFromHiragana = KanaUtils.toKatakana(hiragana);
+
+    // Assert
+    expect(hiraganaResult).toBe(hiragana);
+    expect(katakanaResult).toBe(katakana);
+    expect(hiraganaFromKatakana).toBe(hiragana);
+    expect(katakanaFromHiragana).toBe(katakana);
   });
 
   test("returns all scripts in romaji, hiragana, katakana order", () => {
-    expect(KanaUtils.toAll("あアa")).toEqual(["aaa", "あああ", "アアア"]);
+    // Arrange
+    const input = "あアa";
+
+    // Act
+    const actual = KanaUtils.toAll(input);
+
+    // Assert
+    expect(actual).toEqual(["aaa", "あああ", "アアア"]);
   });
 
+  // Arrange
   test.each(["", "!? 123 🙂", "ABC"])(
     "preserves unmapped input %j",
     (input) => {
-      expect(KanaUtils.toRomaji(input)).toBe(input);
-      expect(KanaUtils.toHiragana(input)).toBe(input);
-      expect(KanaUtils.toKatakana(input)).toBe(input);
+      // Act
+      const romaji = KanaUtils.toRomaji(input);
+      const hiragana = KanaUtils.toHiragana(input);
+      const katakana = KanaUtils.toKatakana(input);
+
+      // Assert
+      expect(romaji).toBe(input);
+      expect(hiragana).toBe(input);
+      expect(katakana).toBe(input);
     },
   );
 
   test("can be imported without browser globals", () => {
+    // Arrange
+    const input = "かな";
+
+    // Act
+    const romaji = KanaUtils.toRomaji(input);
+
+    // Assert
     expect(typeof window).toBe("undefined");
-    expect(KanaUtils.toRomaji("かな")).toBe("kana");
+    expect(romaji).toBe("kana");
   });
 });
 
 describe("kana diacritics", () => {
+  // Arrange
   test.each([
     ["か", "が"],
     ["カ", "ガ"],
@@ -52,10 +87,16 @@ describe("kana diacritics", () => {
     ["ヒ", "ビ"],
     ["hi", "bi"],
   ])("adds and removes dakuten for %s", (plain, voiced) => {
-    expect(KanaUtils.toDakuten(plain)).toBe(voiced);
-    expect(KanaUtils.fromDakuten(voiced)).toBe(plain);
+    // Act
+    const added = KanaUtils.toDakuten(plain);
+    const removed = KanaUtils.fromDakuten(voiced);
+
+    // Assert
+    expect(added).toBe(voiced);
+    expect(removed).toBe(plain);
   });
 
+  // Arrange
   test.each([
     ["は", "ぱ"],
     ["ハ", "パ"],
@@ -64,17 +105,30 @@ describe("kana diacritics", () => {
     ["ヒ", "ピ"],
     ["hi", "pi"],
   ])("adds and removes handakuten for %s", (plain, voiced) => {
-    expect(KanaUtils.toHandakuten(plain)).toBe(voiced);
-    expect(KanaUtils.fromHandakuten(voiced)).toBe(plain);
+    // Act
+    const added = KanaUtils.toHandakuten(plain);
+    const removed = KanaUtils.fromHandakuten(voiced);
+
+    // Assert
+    expect(added).toBe(voiced);
+    expect(removed).toBe(plain);
   });
 
+  // Arrange
   test.each(["", "あアa!"])(
     "preserves input without mapped diacritics %j",
     (input) => {
-      expect(KanaUtils.toDakuten(input)).toBe(input);
-      expect(KanaUtils.fromDakuten(input)).toBe(input);
-      expect(KanaUtils.toHandakuten(input)).toBe(input);
-      expect(KanaUtils.fromHandakuten(input)).toBe(input);
+      // Act
+      const addedDakuten = KanaUtils.toDakuten(input);
+      const removedDakuten = KanaUtils.fromDakuten(input);
+      const addedHandakuten = KanaUtils.toHandakuten(input);
+      const removedHandakuten = KanaUtils.fromHandakuten(input);
+
+      // Assert
+      expect(addedDakuten).toBe(input);
+      expect(removedDakuten).toBe(input);
+      expect(addedHandakuten).toBe(input);
+      expect(removedHandakuten).toBe(input);
     },
   );
 });
