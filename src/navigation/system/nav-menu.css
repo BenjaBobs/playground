@@ -61,3 +61,12 @@
 .nav-menu-breadcrumb:hover > * {
   padding-bottom: 0.3rem;
 }
+
+.nav-menu-breadcrumb > div {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.nav-menu a {
+  display: inline-block;
+}

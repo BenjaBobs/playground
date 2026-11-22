@@ -1,6 +1,6 @@
 import { ContentBox } from "@src/common/context-box/ContextBox";
 import { Flex } from "@src/common/flex/flex";
-import { JapaneseSettings } from "@src/japanese/japanese-sitemap";
+import { JapaneseSettings } from "@src/japanese/japanese-settings";
 import {
   Kana,
   KanaRow,

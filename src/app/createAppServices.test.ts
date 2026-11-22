@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { createAppServices } from "./createAppServices";
 import { BrowserEnvironment } from "./environment/BrowserEnvironment";
+import { AddressBar } from "../navigation/system/AddressBar";
 import { createWindowFake } from "./environment/WindowLike.testing";
 
 test("creates fresh registries and environment instances even for the same window", () => {
@@ -20,7 +21,9 @@ test("creates fresh registries and environment instances even for the same windo
     expect(firstEnvironment).not.toBe(secondEnvironment);
     expect(firstEnvironment.window).toBe(browser);
     expect(secondEnvironment.window).toBe(browser);
+    expect(first.get(AddressBar)).not.toBe(second.get(AddressBar));
     first.assertAllUsed();
+    second.get(AddressBar);
     second.assertAllUsed();
   } finally {
     first.dispose();
@@ -52,6 +55,7 @@ test("keeps distinct injected windows independent across teardown", () => {
 
     // Assert
     expect(remainingPathname).toBe("/second");
+    second.get(AddressBar);
     second.assertAllUsed();
   } finally {
     first.dispose();

@@ -1,14 +1,23 @@
 # Coding style
 
+## System and content separation
+
+Keep reusable mechanisms separate from the concrete declarations and content that use them. Group implementation in a subdirectory named for its context, without prescribing a fixed folder name. Keep feature-specific declarations with their feature and compose them at the application boundary.
+
+Place general-purpose helpers according to their responsibility, not merely beside their current or only consumer.
+
+Prefer static declarations when content does not vary by instance. Use a factory when construction needs runtime inputs or independently owned mutable state, not solely to substitute application content in tests. Test reusable mechanisms with focused fixtures.
+
 ## Semantic grouping
 
 Use whitespace to group code that semantically belongs together. Each group should express one coherent idea or operation; a blank line marks a change of purpose.
 
 - Keep related statements together, such as a lookup and its missing-value check.
-- Separate distinct phases, such as checking a precondition, looking up and validating a value, and completing the successful operation.
+- A standalone precondition is its own group; separate it from subsequent setup or work.
+- Separate distinct operations, such as obtaining dependencies, transforming data, registering callbacks, and applying effects. A dependency between operations does not make them one semantic group.
 - Give a terminal `return` statement its own semantic group, separated from preceding setup, computation, or side effects by a blank line. This includes returning a callback, an object, or markup. Keep a guard clause's condition and its return together.
 - Separate a local function or component definition from surrounding setup and from the statements that use it.
-- Apply these boundaries within every block and phase, including test setup. An enclosing branch, loop, or test-phase marker does not make distinct operations one group.
+- Apply these boundaries within every block and phase, including test setup and assertions. An enclosing branch, loop, or test-phase marker does not make distinct operations one group. Separate unconditional assertions from conditional checks of another concern, and separate conditional assertion blocks that check different concerns.
 - Apart from these explicit boundaries, do not insert blank lines mechanically after every statement or block. Group by meaning, not a fixed number of lines.
 
 For example:

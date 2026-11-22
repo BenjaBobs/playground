@@ -2,18 +2,23 @@ export class BrowserEnvironment {
   constructor(public readonly window: WindowLike) {}
 }
 
+export type BrowserEventType = "popstate" | "hashchange" | "scroll";
+
 export interface WindowLike {
   readonly location: LocationLike;
   readonly history: HistoryLike;
+  readonly document: {
+    getElementById(id: string): { scrollIntoView(): void } | null;
+  };
   readonly scrollY: number;
   scrollTo(x: number, y: number): void;
   addEventListener(
-    type: "popstate" | "scroll",
+    type: BrowserEventType,
     listener: () => void,
     options?: { passive?: boolean; capture?: boolean },
   ): void;
   removeEventListener(
-    type: "popstate" | "scroll",
+    type: BrowserEventType,
     listener: () => void,
     options?: { capture?: boolean },
   ): void;
@@ -27,6 +32,8 @@ export interface LocationLike {
 }
 
 export interface HistoryLike {
+  readonly state: unknown;
+  scrollRestoration: "auto" | "manual";
   pushState(data: unknown, unused: string, url?: string | URL | null): void;
   replaceState(data: unknown, unused: string, url?: string | URL | null): void;
 }

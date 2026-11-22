@@ -35,11 +35,11 @@ Tests use `bun:test` and run sequentially within each file. Do not enable `test.
 
 `src/app/services/ServiceRegistry.ts` is a small class-keyed dictionary. Callers construct instances explicitly; registration never invokes constructors or auto-wires dependencies. Keys are class references, including abstract classes, rather than names.
 
-`BrowserEnvironment` holds an injected structural `WindowLike` reference. Its location, history, scroll, and listener contracts accept a real browser window or a small test fake. It does not read browser globals or install listeners during construction.
+`BrowserEnvironment` holds an injected structural `WindowLike` reference. Its location, history, anchor lookup, scroll, and listener contracts accept a real browser window or a small test fake. It does not read browser globals or install listeners during construction.
 
 ```tsx
 const services = createAppServices(browser); // supplied WindowLike
-// createAppServices explicitly registers a fresh BrowserEnvironment.
+// Registers a fresh BrowserEnvironment and an owned, disposable AddressBar.
 <ServiceProvider services={services}>
   <App />
 </ServiceProvider>;
@@ -50,7 +50,7 @@ const browserEnvironment = useService(BrowserEnvironment);
 
 The provider exposes the supplied registry without creating or disposing it. Nested providers are rejected, even when they supply the same registry. `useService(ClassKey)` only looks up an instance; notification subscriptions are separate. Missing providers, missing keys, duplicate registration, and access to disposed registries throw.
 
-`src/program.tsx` creates the registry from the browser window outside React rendering and mounts the app directly. Its Vite hot-disposal callback only unmounts the React root.
+`src/program.tsx` creates the registry from the browser window outside React rendering and mounts the app directly. Its development-only Vite hot-disposal callback unmounts the React root and then disposes the registry, releasing AddressBar listeners and any active scroll ownership.
 
 Tests register only their needed services, not the production registry. Use a fresh registry per test and keep cleanup in `finally` so a failed assertion cannot skip it:
 
@@ -69,11 +69,11 @@ try {
 }
 ```
 
-`createWindowFake` is a minimal fixture in `src/app/environment/WindowLike.testing.ts`, not a history/event emulator. Provider tests render their own trees with `renderToStaticMarkup`, without installing browser globals.
+`createWindowFake` in `src/app/environment/WindowLike.testing.ts` provides deterministic same-document history traversal, events, and a scroll counter. It does not emulate browser layout or networking. Provider tests render their own trees with `renderToStaticMarkup`, without installing browser globals.
 
 Registration borrows an instance unless given an explicit cleanup callback, such as `services.register(Service, instance, () => instance.dispose())`. Disposal runs callbacks once in reverse registration order, attempts all of them, and rethrows the first failure. To substitute a service, register a compatible fake under the original class key in a fresh registry.
 
-This foundation isolates new service scopes, not the whole existing app. Legacy navigation, history patches, Japanese state, and other ambient browser access remain until their migration tasks.
+Service scopes and navigation are instance-owned. Japanese settings, Kana Typer, and some shared helpers still have legacy state or ambient access until their separate migrations; routing isolation is not whole-app feature-state isolation.
 
 ## Explicit notifications
 
@@ -82,6 +82,24 @@ This foundation isolates new service scopes, not the whole existing app. Legacy 
 Components call `useNotifyRerender(instance)` from `src/utils/useNotifyRerender.ts` to observe all publications, or pass a selector such as `(state) => [state.count]`. The React adapter uses `useSyncExternalStore` with cached snapshots and handles changing instances and selectors. Selections compare array lengths and entries with `Object.is`, including `NaN` and signed zero. Comparison is shallow: select primitive values or replace object references when their contents change. Neither state mutation alone nor deep mutation of an unchanged selected object reference triggers a render.
 
 The optional selector is also supported by direct `subscribe(onChange, selectValues)` calls. The notifier has no browser, service-registry, or React dependency; subscribing does not create or dispose its instance.
+
+## Routing
+
+`src/navigation/app-routes.tsx` composes the static application route graph. Japanese pages, settings controls and subtree redirects are declared as a static router with their feature in `src/japanese/japanese-routes.tsx`. Reusable matching, links, menu, scroll restoration and the AddressBar service live separately in `src/navigation/system/`. `AppRouter` explicitly subscribes to the registered AddressBar pathname and renders the shared read-only graph through `RouterProvider`. The menu, scroll owner, and page content are inside that provider. There is no Nav singleton, flattened sitemap enhancement, or interception of global History methods.
+
+The core snapshots declarations and builds fresh runtime trees, including pathless groups. `createRouter(definition, mountPath)` creates an independently declared subtree with full typed links; the parent composes it at that exact path, checked both by types and at runtime. Composition rebuilds fresh nodes without mutating the subtree. Do not mutate completed trees or their borrowed metadata. Application instances may share the static graph because navigation, history and scroll state belong to their own services and mounted components, not the route declarations. Links are generated by `_createLink`, and `_bind` copies bound parameters. `LinkUrl` brands strings; it does not validate URL safety or destinations. Malformed parameter encoding is a failed match, handled by the nearest not-found renderer or provider fallback. Ancestor not-found results discard descendant active entries; a total no-match has an empty chain, while matched null content remains a match.
+
+Existing page URLs and their casing remain unchanged under `/playground/`. The root/base index replaces the URL with `/playground/home`; Japanese and exercises indexes replace it with their kana and Kana Typer pages. These redirects preserve query/hash components and run after rendering. Systems and verbs keep their overview pages. Unknown URLs display a not-found page rather than redirecting to a first child.
+
+AddressBar accepts an injected `WindowLike` and owns removable popstate/hashchange listeners. `setUrl` resolves full/relative URLs, while `setPath`, `setSearch`, and `setQueryParam` preserve unrelated URL parts. Writes default to push; pass `"replace"` to replace. Unchanged full URLs are no-ops and cross-origin writes throw. Subscribe separately from `useService(AddressBar)`; lookup alone does not subscribe.
+
+History entry identity is stored in the reserved `__playgroundNavigation` namespace with an owner marker and entry ID. Ordinary record fields are preserved. Non-record state, including null and arrays, is retained as `__playgroundNavigation.applicationState`. An incompatible existing namespace throws rather than being overwritten. `__getNavigation()` exposes immutable navigation metadata for scroll restoration, not feature state.
+
+Scroll positions belong to the mounted app and are bounded to 50 entries. Back/Forward restores the entry's saved position, or top if unavailable/evicted. A fresh push or replace starts at top even for a previously visited URL; a fresh fragment scrolls to its decoded target after DOM commit, falling back to top if absent or malformed. The scroll owner takes manual browser restoration and restores the previous mode on cleanup.
+
+Navigation links use typed generated paths. Only unmodified primary clicks to in-app same-origin destinations are intercepted; prevented events, modifiers, other buttons, downloads, alternate targets and external/non-app destinations retain ordinary anchor behavior. Active links use segment boundaries and only the exact current page receives `aria-current="page"`.
+
+Types enforce route declarations and generated-link parameters. System DOM tests use a small route fixture to exercise runtime redirects, unknown URLs, route CSS classes, menu interactions, history and scroll restoration, including independent service scopes sharing a graph. They include injected happy-dom Back/Forward traversal, but native browser layout, scrolling and Pages deep links still require real-browser verification.
 
 ## Production build
 

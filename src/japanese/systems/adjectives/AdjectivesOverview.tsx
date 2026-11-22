@@ -3,7 +3,7 @@ import { Flex } from "@src/common/flex/flex";
 import { useDevice } from "@src/common/hooks/useDeviceSize";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
-import { JapaneseSettings } from "@src/japanese/japanese-sitemap";
+import { JapaneseSettings } from "@src/japanese/japanese-settings";
 
 export const AdjectiveColors = {
   i: "oklch(0.5 0.1 150)",

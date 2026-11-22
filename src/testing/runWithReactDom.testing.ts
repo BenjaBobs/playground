@@ -3,6 +3,7 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 export type ReactDomTestClient = {
+  readonly container: HTMLDivElement;
   render: (tree: ReactNode) => void;
   unmount: () => void;
   getText: () => string | null;
@@ -39,6 +40,7 @@ export async function runWithReactDom(
     const clientRoot = createRoot(container);
     root = clientRoot;
     await run({
+      container,
       render: (tree) => {
         act(() => clientRoot.render(tree));
       },

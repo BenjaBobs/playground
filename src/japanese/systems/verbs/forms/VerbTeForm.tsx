@@ -4,7 +4,7 @@ import { Flex } from "@src/common/flex/flex";
 import { Stack } from "@src/common/stack/Stack";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
-import { JapaneseSettings } from "@src/japanese/japanese-sitemap";
+import { JapaneseSettings } from "@src/japanese/japanese-settings";
 import { KanaTable } from "@src/japanese/kana-table/KanaTable";
 import { VerbColors } from "@src/japanese/systems/verbs/VerbsOverview";
 
