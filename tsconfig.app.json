@@ -24,6 +24,9 @@
   },
   "include": ["src"],
   "exclude": [
+    "src/testing",
+    "src/**/*.testing.ts",
+    "src/**/*.testing.tsx",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/*.spec.ts",

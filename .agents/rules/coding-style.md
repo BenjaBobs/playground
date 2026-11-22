@@ -6,7 +6,10 @@ Use whitespace to group code that semantically belongs together. Each group shou
 
 - Keep related statements together, such as a lookup and its missing-value check.
 - Separate distinct phases, such as checking a precondition, looking up and validating a value, and completing the successful operation.
-- Do not insert blank lines mechanically after every statement or block. Group by meaning, not by statement type or a fixed number of lines.
+- Give a terminal `return` statement its own semantic group, separated from preceding setup, computation, or side effects by a blank line. This includes returning a callback, an object, or markup. Keep a guard clause's condition and its return together.
+- Separate a local function or component definition from surrounding setup and from the statements that use it.
+- Apply these boundaries within every block and phase, including test setup. An enclosing branch, loop, or test-phase marker does not make distinct operations one group.
+- Apart from these explicit boundaries, do not insert blank lines mechanically after every statement or block. Group by meaning, not a fixed number of lines.
 
 For example:
 
@@ -21,11 +24,24 @@ export function calculateFenceCost(
 
   const perimeter = 2 * (width + height);
   const cost = perimeter * pricePerMeter;
+
   return cost;
 }
 ```
 
-Validation forms one group. Calculating the perimeter, deriving the cost, and returning it form another; these statements stay together because they complete one operation.
+Validation forms one group. Calculating the perimeter and cost forms another. Returning the result is a separate group, even when it returns only a local variable.
+
+## Naming and callsite clarity
+
+Choose names that explain intent where they are used, without requiring the reader to inspect the declaration or inferred type.
+
+- Name functions and function-valued bindings with verbs or verb phrases, such as `recordVisit`, `countItems`, or `createReport`. Name ordinary values and types with nouns or noun phrases, such as `visitCount` and `Report`.
+- Name booleans as predicates or decisions using `is`, `has`, `should`, `can`, or a similarly explicit prefix. Prefer positive forms so conditions do not require double negation.
+- Include the meaning, shape, or units when they matter: `retryCount` is a quantity, `delaysMs` is a collection with units, and `filesById` is a lookup. Prefer specific names over unexplained abbreviations or generic `data`, `value`, and `result` outside a small, obvious local context.
+- Distinguish observation from effects. Use `get` or `read` for retrieving existing information, `create` for constructing something new, and an action such as `record`, `update`, or `delete` for mutation.
+- Name callback implementations for the action or effect they perform, not merely the event that invokes them. Callback slots may retain conventional event names, but the binding should reveal what happens: `onClick={archiveSelectedMessages}`, not `onClick={handleClick}`. The same principle applies to callbacks outside event handlers.
+- Make names proportionate to their visibility. Exported functions, types, constants, and members need enough subject and purpose to be understandable at their use sites and avoid collisions with unrelated APIs. Supply that context in the name or a meaningful owning type/module; avoid broad standalone exports such as `process`, `Options`, or `Result`. Short, general names are reasonable inside a small closed scope where the surrounding code supplies their meaning.
+- Reserve the leading `__` prefix for infrastructure metadata members and their accessors, including backing metadata fields. This distinguishes bookkeeping from domain state and leaves ordinary member names available to implementing types.
 
 ## Test structure
 
@@ -95,7 +111,7 @@ function roundLength(centimeters: number): number {
 
 ### Exceptions
 
-- **API vocabulary before implementation:** a compact public type alias or interface that establishes the vocabulary of an API may appear immediately before the implementation that uses it. Keep private storage and helper types after exported definitions. This exception is about explaining the public contract, not a blanket reversal of type ordering or a line-count threshold.
+- **API vocabulary before implementation:** a compact public type alias or interface that establishes the vocabulary of an API may appear immediately before the implementation that uses it. Keep private storage and helper types after exported definitions.
 - **Runtime-required ordering:** put a dependency before a definition that needs it during module evaluation, even when this overrides the preferred file order. Do not add indirection solely to force the preferred order. Type-only dependencies do not require this exception.
 - **Circular dependencies:** when definitions depend on each other, no order satisfies both directions. Keep the public entry point first and its mutually dependent helpers together.
 

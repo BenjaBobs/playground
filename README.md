@@ -27,9 +27,9 @@ Run `bun fmt` to apply formatting. `bun check` checks application code, the Vite
 
 Linting is temporarily disabled: the installed Bun version's native `lint` command does not work. No replacement linter is installed. Formatting and type checking are not substitutes for linting.
 
-Place test files beside their implementation, using names such as `kana-utils.test.ts` or `Component.test.tsx`. Bun scans the project normally; `bunfig.toml` excludes only the local reference prototypes in `tmp/`. Adopted prototype tests belong beside the modules they test. Colocated tests are checked separately from browser application code so Bun's test types do not become ambient application types.
+Place test files beside their implementation, using names such as `kana-utils.test.ts` or `Component.test.tsx`. Bun scans the project normally; `bunfig.toml` excludes only the local reference prototypes in `tmp/`. Adopted prototype tests belong beside the modules they test. Colocated tests, `*.testing.ts`/`*.testing.tsx` fixtures, and shared `src/testing/` helpers are checked separately from browser application code so Bun's test types and the DOM harness's Node types do not become ambient application types.
 
-Tests use `bun:test` and run sequentially within each file. Do not enable `test.concurrent` or `--concurrent` for tests sharing React/browser globals. File-level parallelism is not enabled until isolation is verified. Kana logic, service infrastructure, and React context lookup tests run without a DOM. Context tests use the installed `react-dom/server` renderer; they do not verify client effects or establish concurrent DOM isolation.
+Tests use `bun:test` and run sequentially within each file. Do not enable `test.concurrent` or `--concurrent` for tests sharing React/browser globals. File-level parallelism is not enabled until isolation is verified. Kana logic, service infrastructure, and React context lookup tests run without a DOM. Context tests use the installed `react-dom/server` renderer; they do not verify client effects or establish concurrent DOM isolation. DOM tests use `runWithReactDom` from `src/testing/runWithReactDom.testing.ts`, which supplies React DOM with the test-only `happy-dom` dependency. It creates a window and root per call, awaits the test callback, unmounts in `finally`, awaits `window.happyDOM.close()`, and restores the temporary globals. These tests remain sequential; restoring globals does not make concurrent React rendering safe.
 
 ## App services
 
@@ -74,6 +74,14 @@ try {
 Registration borrows an instance unless given an explicit cleanup callback, such as `services.register(Service, instance, () => instance.dispose())`. Disposal runs callbacks once in reverse registration order, attempts all of them, and rethrows the first failure. To substitute a service, register a compatible fake under the original class key in a fresh registry.
 
 This foundation isolates new service scopes, not the whole existing app. Legacy navigation, history patches, Japanese state, and other ambient browser access remain until their migration tasks.
+
+## Explicit notifications
+
+`src/utils/NotifyingClass.ts` is React-free. Subclasses mutate their own state and call protected `notifyChange()` to publish it. `__getRevision()` returns a stable publication counter, not a copy of the mutable instance. The reserved `__` prefix marks it as notification infrastructure metadata rather than domain state. The React adapter uses this counter as its external-store snapshot so it can detect published changes without comparing the unchanged mutable instance reference. `subscribe(onChange)` observes every publication and returns an idempotent unsubscribe function. Instances do not share subscriptions.
+
+Components call `useNotifyRerender(instance)` from `src/utils/useNotifyRerender.ts` to observe all publications, or pass a selector such as `(state) => [state.count]`. The React adapter uses `useSyncExternalStore` with cached snapshots and handles changing instances and selectors. Selections compare array lengths and entries with `Object.is`, including `NaN` and signed zero. Comparison is shallow: select primitive values or replace object references when their contents change. Neither state mutation alone nor deep mutation of an unchanged selected object reference triggers a render.
+
+The optional selector is also supported by direct `subscribe(onChange, selectValues)` calls. The notifier has no browser, service-registry, or React dependency; subscribing does not create or dispose its instance.
 
 ## Production build
 
