@@ -8,7 +8,7 @@ This file defines how work is agreed, authorized, verified, and reported. `.agen
 
 ## Working agreement
 
-- **CodeAlta tasks:** Before implementing a task tracked in CodeAlta, inspect current conditions, propose the implementation scope, and wait for user approval. If that scope or its implementation plan is already approved, proceed without requesting approval again.
+- **CodeAlta tasks:** Before implementing a task tracked in CodeAlta, inspect current conditions and propose the implementation scope. Include the verification approach, missing test/runtime prerequisites, and dependency or permission decisions needed before implementation. Wait for user approval unless that scope or its implementation plan is already approved; do not request it again.
 - **Direct requests and reviews:** An explicit user request to make changes or address review comments authorizes work within the stated scope; do not add another scope-approval step. Questions and requests for analysis or proposals do not authorize implementation.
 - **Scope boundaries:** Stay within the approved or directly requested scope. Seek approval for material scope changes, not ordinary implementation steps. Separate permission requirements—such as committing or publishing—still apply.
 - Read applicable nested `AGENTS.md` files before editing within their scope. More specific instructions take precedence.

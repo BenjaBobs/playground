@@ -17,6 +17,7 @@ Keep the routine review proportional. Use evidence already available; do not sta
 - **Context and output:** were large or already-available files and results reread unnecessarily? Would targeted excerpts, shorter output, or less repetitive writing have sufficed?
 - **Mechanical work and scripts:** could repetitive work have used an existing tool or simple automation? Where agent-authored commands or scripts were used, were they necessary, no more complex than required, and reliable about reporting failures?
 - **Feedback loops:** did retries produce new information? After a capability or permission failure, establish a valid alternative or report the blocker rather than repeat equivalent calls.
+- **Review close-out:** before requesting another review, distinguish local corrections from general principles in the feedback. Inspect the relevant changed callsites and affected guidance/examples, and reconcile their application within the approved scope. Keep this check bounded to the changed work; do not expand it into a repository-wide audit or turn an individual incident into a rule.
 - **Coordination:** did sequential calls, delegation, waiting, or repeated approval requests add avoidable overhead relative to the task's size and dependencies?
 
 ## From a finding to prevention
