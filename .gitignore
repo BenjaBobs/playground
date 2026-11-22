@@ -27,3 +27,4 @@ dist-ssr
 .alta/plans
 
 tmp
+.alta/tags.yaml
