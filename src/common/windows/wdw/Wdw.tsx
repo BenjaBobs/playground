@@ -85,7 +85,20 @@ class WdwAnimator {
   }
 
   public dispose() {
-    this._anim?.cancel();
+    if (!this._anim) return;
+
+    // Replaying replaces finished; observe the current promise before canceling.
+    this._anim.finished.catch((error: unknown) => {
+      if (
+        typeof error !== "object" ||
+        error === null ||
+        !("name" in error) ||
+        error.name !== "AbortError"
+      )
+        throw error;
+    });
+    this._anim.onfinish = null;
+    this._anim.cancel();
   }
 
   private ensureAnimation() {
