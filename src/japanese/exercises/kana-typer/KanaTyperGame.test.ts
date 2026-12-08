@@ -41,9 +41,13 @@ test("preserves the weighted pool's draw boundaries and hint splitting", () => {
 
 test.each([
   { kana: "か", dakuten: true, handakuten: false, expected: "が", base: "か" },
+  { kana: "は", dakuten: true, handakuten: false, expected: "ば", base: "は" },
   { kana: "は", dakuten: false, handakuten: true, expected: "ぱ", base: "は" },
   { kana: "カ", dakuten: true, handakuten: false, expected: "ガ", base: "カ" },
+  { kana: "ハ", dakuten: true, handakuten: false, expected: "バ", base: "ハ" },
   { kana: "ハ", dakuten: false, handakuten: true, expected: "パ", base: "ハ" },
+  { kana: "な", dakuten: true, handakuten: false, expected: "な", base: "な" },
+  { kana: "ナ", dakuten: true, handakuten: false, expected: "ナ", base: "ナ" },
   { kana: "か", dakuten: false, handakuten: false, expected: "か", base: "か" },
 ])("draws enabled variants and learns their base kana: $expected", (entry) => {
   // Arrange

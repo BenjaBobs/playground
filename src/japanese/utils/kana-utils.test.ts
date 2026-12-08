@@ -83,6 +83,9 @@ describe("kana diacritics", () => {
     ["か", "が"],
     ["カ", "ガ"],
     ["ka", "ga"],
+    ["は", "ば"],
+    ["ハ", "バ"],
+    ["ha", "ba"],
     ["ひ", "び"],
     ["ヒ", "ビ"],
     ["hi", "bi"],
@@ -115,7 +118,7 @@ describe("kana diacritics", () => {
   });
 
   // Arrange
-  test.each(["", "あアa!"])(
+  test.each(["", "あアa!", "な", "ナ", "na"])(
     "preserves input without mapped diacritics %j",
     (input) => {
       // Act
