@@ -1,5 +1,4 @@
-import "@src/utils/extensions/Array";
-import "@src/utils/extensions/String";
+import "@src/utils/extensions";
 import "@src/program.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
