@@ -5,12 +5,21 @@ import {
 import { ServiceRegistry } from "./services/ServiceRegistry";
 import { AddressBar } from "../navigation/system/AddressBar";
 import { JapaneseSettings } from "../japanese/japanese-settings";
+import type { RuntimeEnvironment } from "./environment/RuntimeEnvironment";
+import { KanaTyperGame } from "../japanese/exercises/kana-typer/KanaTyperGame";
 
-export function createAppServices(browser: WindowLike): ServiceRegistry {
+export function createAppServices(
+  browser: WindowLike,
+  runtime: RuntimeEnvironment,
+): ServiceRegistry {
+  const game = new KanaTyperGame(runtime);
+  game.initialize();
+
   const addressBar = new AddressBar(browser);
 
   return new ServiceRegistry()
     .register(BrowserEnvironment, new BrowserEnvironment(browser))
     .register(AddressBar, addressBar, () => addressBar.dispose())
-    .register(JapaneseSettings, new JapaneseSettings());
+    .register(JapaneseSettings, new JapaneseSettings())
+    .register(KanaTyperGame, game, () => game.stop());
 }

@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
+import { createRuntimeFake } from "../../app/environment/RuntimeEnvironment.testing";
 import { act, StrictMode, type ReactNode } from "react";
 import { AppRouter } from "./AppRouter";
 import { createAppServices } from "../../app/createAppServices";
@@ -373,8 +374,8 @@ test("independent app trees do not share navigation or scroll records", async ()
   // Arrange
   const firstBrowser = createWindowFake("/playground/home");
   const secondBrowser = createWindowFake("/playground/home");
-  const first = createAppServices(firstBrowser);
-  const second = createAppServices(secondBrowser);
+  const first = createAppServices(firstBrowser, createRuntimeFake());
+  const second = createAppServices(secondBrowser, createRuntimeFake());
   const router = createTestRouter();
 
   try {
@@ -425,7 +426,7 @@ async function runWithApp(
   }) => void,
 ): Promise<void> {
   const browser = createWindowFake(path);
-  const services = createAppServices(browser);
+  const services = createAppServices(browser, createRuntimeFake());
   const router = createTestRouter();
 
   try {

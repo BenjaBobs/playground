@@ -38,9 +38,9 @@ Tests use `bun:test` and run sequentially within each file. Do not enable `test.
 `BrowserEnvironment` holds an injected structural `WindowLike` reference. Its location, history, anchor lookup, scroll, and listener contracts accept a real browser window or a small test fake. It does not read browser globals or install listeners during construction.
 
 ```tsx
-const services = createAppServices(browser); // supplied WindowLike
-// Registers a fresh BrowserEnvironment, AddressBar and JapaneseSettings.
-// AddressBar is owned and disposable.
+const services = createAppServices(browser, runtime); // supplied WindowLike and RuntimeEnvironment
+// Registers fresh BrowserEnvironment, AddressBar, JapaneseSettings and KanaTyperGame instances.
+// Registry disposal releases AddressBar listeners and the game timer.
 <ServiceProvider services={services}>
   <App />
 </ServiceProvider>;
@@ -51,7 +51,7 @@ const browserEnvironment = useService(BrowserEnvironment);
 
 The provider exposes the supplied registry without creating or disposing it. Nested providers are rejected, even when they supply the same registry. `useService(ClassKey)` only looks up an instance; notification subscriptions are separate. Missing providers, missing keys, duplicate registration, and access to disposed registries throw.
 
-`src/program.tsx` creates the registry from the browser window outside React rendering and mounts the app directly. Its development-only Vite hot-disposal callback unmounts the React root and then disposes the registry, releasing AddressBar listeners and any active scroll ownership.
+`src/program.tsx` creates the registry from the browser window outside React rendering and mounts the app directly. Its development-only Vite hot-disposal callback unmounts the React root and then disposes the registry, releasing AddressBar listeners, any active scroll ownership and the game timer.
 
 Tests register only their needed services, not the production registry. Use a fresh registry per test and keep cleanup in `finally` so a failed assertion cannot skip it:
 
@@ -74,9 +74,15 @@ try {
 
 Registration borrows an instance unless given an explicit cleanup callback, such as `services.register(Service, instance, () => instance.dispose())`. Disposal runs callbacks once in reverse registration order, attempts all of them, and rethrows the first failure. To substitute a service, register a compatible fake under the original class key in a fresh registry.
 
-Service scopes, navigation and Japanese settings are instance-owned. Kana Typer and some shared helpers still have legacy state or ambient access until their separate migrations; this is not yet whole-app feature-state isolation.
+Service scopes, navigation, Japanese settings and Kana Typer state are instance-owned. Some shared helpers still have legacy state or ambient access until their separate migration; this is not yet whole-app environment isolation.
 
 `JapaneseSettings` in `src/japanese/japanese-settings.ts` is a React-free notifying service registered once per app. Its six boolean preferences default to true and persist only in memory for that app instance, including across page remounts. Setters publish actual changes and skip unchanged values. The settings card and each kana/grammar page that reads preferences use `useService(JapaneseSettings)` and `useNotifyRerender(settings)` directly, so updates do not depend on parent renders or the legacy observer transform. Separate app registries have independent preferences.
+
+`KanaTyperGame` in `src/japanese/exercises/kana-typer/KanaTyperGame.ts` is a React-free notifying service. `RuntimeEnvironment` supplies storage operations, a clock, a repeating scheduler with cancellation and randomness; only the production composition in `program.tsx` accesses their ambient implementations. `createAppServices` explicitly initializes the game once. The exercise and its settings reader subscribe separately, without depending on the legacy observer transform.
+
+The app owns the game so preferences and learned weights survive page navigation, including when persistence is disabled. Initialization creates an empty round and reads saved preferences once; it starts no timer. The page calls `reset()` on mount to begin a new round and `stop()` on unmount to cancel ticking. Registry disposal also calls `stop()`; it is idempotent, not a terminal object lifecycle. Focus belongs to React refs/effects, including timer completion and reset. Deterministic game tests and sequential happy-dom tests cover weighted draws, inputs, settings, scoring, focus, Strict Mode remounts and two app scopes sharing route content; they do not verify native-browser layout or CSS hint-animation timing.
+
+Saved preferences retain the `kanaTyper` key, original field names (including `kanaLikelyhood`) and load-time weight normalization. Loading validates known fields over defaults and does not rewrite storage. Invalid/unknown selections and weights are discarded; an empty selection falls back to all kana. Numeric fields must be finite and within safe-number bounds, with nonnegative durations. Deliberate settings changes and submissions save, or remove the key when persistence is off; rendering and round resets do neither. Storage failures leave the exercise usable in memory. Apps with the same production storage still share the saved key, but not live state; tests supply independent stores.
 
 ## Explicit notifications
 

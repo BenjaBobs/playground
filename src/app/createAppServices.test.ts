@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
+import { createRuntimeFake } from "./environment/RuntimeEnvironment.testing";
 import { createAppServices } from "./createAppServices";
 import { BrowserEnvironment } from "./environment/BrowserEnvironment";
 import { AddressBar } from "../navigation/system/AddressBar";
 import { JapaneseSettings } from "../japanese/japanese-settings";
+import { KanaTyperGame } from "../japanese/exercises/kana-typer/KanaTyperGame";
 import { createWindowFake } from "./environment/WindowLike.testing";
 
 test("creates fresh registries and services even for the same window", () => {
@@ -10,8 +12,8 @@ test("creates fresh registries and services even for the same window", () => {
   const browser = createWindowFake();
 
   // Act
-  const first = createAppServices(browser);
-  const second = createAppServices(browser);
+  const first = createAppServices(browser, createRuntimeFake());
+  const second = createAppServices(browser, createRuntimeFake());
 
   try {
     const firstEnvironment = first.get(BrowserEnvironment);
@@ -24,9 +26,11 @@ test("creates fresh registries and services even for the same window", () => {
     expect(secondEnvironment.window).toBe(browser);
     expect(first.get(AddressBar)).not.toBe(second.get(AddressBar));
     expect(first.get(JapaneseSettings)).not.toBe(second.get(JapaneseSettings));
+    expect(first.get(KanaTyperGame)).not.toBe(second.get(KanaTyperGame));
     first.assertAllUsed();
     second.get(AddressBar);
     second.get(JapaneseSettings);
+    second.get(KanaTyperGame);
     second.assertAllUsed();
   } finally {
     first.dispose();
@@ -40,8 +44,8 @@ test("keeps distinct injected windows independent across teardown", () => {
   const secondBrowser = createWindowFake("/second");
 
   // Act
-  const first = createAppServices(firstBrowser);
-  const second = createAppServices(secondBrowser);
+  const first = createAppServices(firstBrowser, createRuntimeFake());
+  const second = createAppServices(secondBrowser, createRuntimeFake());
 
   try {
     const firstWindow = first.get(BrowserEnvironment).window;
@@ -60,9 +64,36 @@ test("keeps distinct injected windows independent across teardown", () => {
     expect(remainingPathname).toBe("/second");
     second.get(AddressBar);
     second.get(JapaneseSettings);
+    second.get(KanaTyperGame);
     second.assertAllUsed();
   } finally {
     first.dispose();
     second.dispose();
+  }
+});
+
+test("registry disposal owns the game timer even without a mounted page", () => {
+  // Arrange
+  const runtime = createRuntimeFake();
+  const services = createAppServices(createWindowFake(), runtime);
+  const game = services.get(KanaTyperGame);
+  game.updateSettings({ timeLimitMs: 1000 });
+  game.reset();
+  game.input("a");
+
+  try {
+    // Assert
+    expect(runtime.pendingTimerCount).toBe(1);
+
+    // Act
+    services.dispose();
+    const revision = game.__getRevision();
+    runtime.advanceBy(2000);
+
+    // Assert
+    expect(runtime.pendingTimerCount).toBe(0);
+    expect(game.__getRevision()).toBe(revision);
+  } finally {
+    services.dispose();
   }
 });

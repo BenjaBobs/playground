@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { createRuntimeFake } from "../app/environment/RuntimeEnvironment.testing";
 import { act } from "react";
 import { createAppServices } from "../app/createAppServices";
 import { createWindowFake } from "../app/environment/WindowLike.testing";
@@ -25,8 +26,8 @@ test("controls and all cached page readers update within their own app scope", a
       import("./systems/verbs/forms/VerbPresentForm"),
       import("./systems/verbs/forms/VerbTeForm"),
     ]);
-    const first = createAppServices(createWindowFake());
-    const second = createAppServices(createWindowFake());
+    const first = createAppServices(createWindowFake(), createRuntimeFake());
+    const second = createAppServices(createWindowFake(), createRuntimeFake());
     const firstSettings = first.get(JapaneseSettings);
     const secondSettings = second.get(JapaneseSettings);
     const sharedPages = (

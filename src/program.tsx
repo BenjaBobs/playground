@@ -16,7 +16,20 @@ const rootElement =
   document.body.appendChild(document.createElement("div"));
 rootElement.id = "root";
 
-const services = createAppServices(window);
+const services = createAppServices(window, {
+  storage: {
+    getItem: (key) => window.localStorage.getItem(key),
+    setItem: (key, value) => window.localStorage.setItem(key, value),
+    removeItem: (key) => window.localStorage.removeItem(key),
+  },
+  nowMs: () => Date.now(),
+  random: () => Math.random(),
+  repeat: (callback, period) => {
+    const handle = setInterval(callback, period);
+
+    return () => clearInterval(handle);
+  },
+});
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
