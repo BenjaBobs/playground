@@ -39,7 +39,8 @@ Tests use `bun:test` and run sequentially within each file. Do not enable `test.
 
 ```tsx
 const services = createAppServices(browser); // supplied WindowLike
-// Registers a fresh BrowserEnvironment and an owned, disposable AddressBar.
+// Registers a fresh BrowserEnvironment, AddressBar and JapaneseSettings.
+// AddressBar is owned and disposable.
 <ServiceProvider services={services}>
   <App />
 </ServiceProvider>;
@@ -73,7 +74,9 @@ try {
 
 Registration borrows an instance unless given an explicit cleanup callback, such as `services.register(Service, instance, () => instance.dispose())`. Disposal runs callbacks once in reverse registration order, attempts all of them, and rethrows the first failure. To substitute a service, register a compatible fake under the original class key in a fresh registry.
 
-Service scopes and navigation are instance-owned. Japanese settings, Kana Typer, and some shared helpers still have legacy state or ambient access until their separate migrations; routing isolation is not whole-app feature-state isolation.
+Service scopes, navigation and Japanese settings are instance-owned. Kana Typer and some shared helpers still have legacy state or ambient access until their separate migrations; this is not yet whole-app feature-state isolation.
+
+`JapaneseSettings` in `src/japanese/japanese-settings.ts` is a React-free notifying service registered once per app. Its six boolean preferences default to true and persist only in memory for that app instance, including across page remounts. Setters publish actual changes and skip unchanged values. The settings card and each kana/grammar page that reads preferences use `useService(JapaneseSettings)` and `useNotifyRerender(settings)` directly, so updates do not depend on parent renders or the legacy observer transform. Separate app registries have independent preferences.
 
 ## Explicit notifications
 

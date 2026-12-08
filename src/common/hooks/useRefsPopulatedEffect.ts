@@ -6,24 +6,24 @@ export function useRefsPopulatedEffect(
   refs: React.MutableRefObject<any>[],
 ) {
   const refData = useRef({
-    intervalIdx: 0,
+    intervalHandle: undefined as ReturnType<typeof setInterval> | undefined,
     effectRan: false,
     cleanup: (() => {}) as ReturnType<EffectCallback>,
   });
 
   useEffect(() => {
     if (!refData.current.effectRan) {
-      refData.current.intervalIdx = setInterval(() => {
+      refData.current.intervalHandle = setInterval(() => {
         if (!refData.current.effectRan && refs.every((ref) => ref.current)) {
           refData.current.cleanup = callback();
           refData.current.effectRan = true;
-          clearInterval(refData.current.intervalIdx);
+          clearInterval(refData.current.intervalHandle);
         }
       }, 1);
     }
 
     return () => {
-      clearInterval(refData.current.intervalIdx);
+      clearInterval(refData.current.intervalHandle);
       // eslint-disable-next-line react-hooks/exhaustive-deps
       refData.current.cleanup?.();
     };

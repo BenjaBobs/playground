@@ -4,6 +4,8 @@ import { useDevice } from "@src/common/hooks/useDeviceSize";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
 import { JapaneseSettings } from "@src/japanese/japanese-settings";
+import { useService } from "@src/app/services/ServiceProvider";
+import { useNotifyRerender } from "@src/utils/useNotifyRerender";
 
 export const VerbColors = {
   godan: "oklch(0.5 0.1 150)",
@@ -12,6 +14,9 @@ export const VerbColors = {
 } as const;
 
 export function VerbsOverview() {
+  const settings = useService(JapaneseSettings);
+  useNotifyRerender(settings);
+
   const device = useDevice();
 
   return (
@@ -109,22 +114,20 @@ export function VerbsOverview() {
             width: device === "mobile" ? 1 : undefined,
             render: (row) => (
               <Flex down center color={VerbColors.ichidan}>
-                {JapaneseSettings.casual && JapaneseSettings.japanese && (
+                {settings.casual && settings.japanese && (
                   <Md text={row.ichidanExample} />
                 )}
-                {JapaneseSettings.casual && JapaneseSettings.romaji && (
+                {settings.casual && settings.romaji && (
                   <Md text={row.ichidanExampleRomaji} />
                 )}
-                {JapaneseSettings.keigo && row.ichidanKeigoExample && (
+                {settings.keigo && row.ichidanKeigoExample && (
                   <Flex
                     down
                     center
                     style={{ fontStyle: "italic", opacity: 0.8 }}
                   >
-                    {JapaneseSettings.japanese && (
-                      <Md text={row.ichidanKeigoExample} />
-                    )}
-                    {JapaneseSettings.romaji && (
+                    {settings.japanese && <Md text={row.ichidanKeigoExample} />}
+                    {settings.romaji && (
                       <Md text={row.ichidanKeigoExampleRomaji} />
                     )}
                   </Flex>
@@ -141,22 +144,20 @@ export function VerbsOverview() {
             width: device === "mobile" ? 1 : undefined,
             render: (row) => (
               <Flex down color={VerbColors.godan}>
-                {JapaneseSettings.casual && JapaneseSettings.japanese && (
+                {settings.casual && settings.japanese && (
                   <Md text={row.godanExample} />
                 )}
-                {JapaneseSettings.casual && JapaneseSettings.romaji && (
+                {settings.casual && settings.romaji && (
                   <Md text={row.godanExampleRomaji} />
                 )}
-                {JapaneseSettings.keigo && row.godanKeigoExample && (
+                {settings.keigo && row.godanKeigoExample && (
                   <Flex
                     down
                     center
                     style={{ fontStyle: "italic", opacity: 0.8 }}
                   >
-                    {JapaneseSettings.japanese && (
-                      <Md text={row.godanKeigoExample} />
-                    )}
-                    {JapaneseSettings.romaji && (
+                    {settings.japanese && <Md text={row.godanKeigoExample} />}
+                    {settings.romaji && (
                       <Md text={row.godanKeigoExampleRomaji} />
                     )}
                   </Flex>
@@ -172,30 +173,30 @@ export function VerbsOverview() {
             render: (row) => (
               <Flex down color={VerbColors.irregular} gap={8}>
                 <Flex down center>
-                  {JapaneseSettings.casual && JapaneseSettings.japanese && (
+                  {settings.casual && settings.japanese && (
                     <Md text={row.irregularSuru} />
                   )}
-                  {JapaneseSettings.casual && JapaneseSettings.romaji && (
+                  {settings.casual && settings.romaji && (
                     <Md text={row.irregularSuruRomaji} />
                   )}
-                  {JapaneseSettings.keigo && JapaneseSettings.japanese && (
+                  {settings.keigo && settings.japanese && (
                     <Md text={row.irregularKeigoSuru} />
                   )}
-                  {JapaneseSettings.keigo && JapaneseSettings.romaji && (
+                  {settings.keigo && settings.romaji && (
                     <Md text={row.irregularKeigoSuruRomaji} />
                   )}
                 </Flex>
                 <Flex down center style={{ fontStyle: "italic", opacity: 0.8 }}>
-                  {JapaneseSettings.casual && JapaneseSettings.japanese && (
+                  {settings.casual && settings.japanese && (
                     <Md text={row.irregularKuru} />
                   )}
-                  {JapaneseSettings.casual && JapaneseSettings.romaji && (
+                  {settings.casual && settings.romaji && (
                     <Md text={row.irregularKuruRomaji} />
                   )}
-                  {JapaneseSettings.keigo && JapaneseSettings.japanese && (
+                  {settings.keigo && settings.japanese && (
                     <Md text={row.irregularKeigoKuru} />
                   )}
-                  {JapaneseSettings.keigo && JapaneseSettings.romaji && (
+                  {settings.keigo && settings.romaji && (
                     <Md text={row.irregularKeigoKuruRomaji} />
                   )}
                 </Flex>

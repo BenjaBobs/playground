@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { createRouter } from "../navigation/system/createRouter";
 import { Redirect } from "../navigation/system/Redirect";
 import { Dropdown } from "../common/windows/dropdown/Dropdown";
-import { JapaneseSettingsCard } from "./japanese-settings";
+import { JapaneseSettingsCard } from "./JapaneseSettingsCard";
 import { KanaTablePage } from "./kana-table/KanaTable";
 import { SystemsOverview } from "./systems/SystemsOverview";
 import { AdjectivesOverview } from "./systems/adjectives/AdjectivesOverview";

@@ -3,11 +3,16 @@ import { Flex } from "@src/common/flex/flex";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
 import { JapaneseSettings } from "@src/japanese/japanese-settings";
+import { useService } from "@src/app/services/ServiceProvider";
+import { useNotifyRerender } from "@src/utils/useNotifyRerender";
 import { KanaTable } from "@src/japanese/kana-table/KanaTable";
 import { VerbColors } from "@src/japanese/systems/verbs/VerbsOverview";
 import { KanaUtils } from "@src/japanese/utils/kana-utils";
 
 export function VerbPresentForm() {
+  const settings = useService(JapaneseSettings);
+  useNotifyRerender(settings);
+
   return (
     <ContentBox>
       <h1>Present form</h1>
@@ -39,10 +44,10 @@ export function VerbPresentForm() {
 
               return (
                 <Flex down center>
-                  {JapaneseSettings.japanese && (
+                  {settings.japanese && (
                     <Md text={KanaUtils.toHiragana(joined)} />
                   )}
-                  {JapaneseSettings.romaji && <Md text={joined} />}
+                  {settings.romaji && <Md text={joined} />}
                 </Flex>
               );
             },
@@ -51,10 +56,10 @@ export function VerbPresentForm() {
             name: "Transformation",
             render: (row) => (
               <Flex down center>
-                {JapaneseSettings.japanese && (
+                {settings.japanese && (
                   <Md text={KanaUtils.toHiragana(row.transformation)} />
                 )}
-                {JapaneseSettings.romaji && <Md text={row.transformation} />}
+                {settings.romaji && <Md text={row.transformation} />}
               </Flex>
             ),
           },
@@ -62,10 +67,10 @@ export function VerbPresentForm() {
             name: "Example",
             render: (row) => (
               <Flex down center>
-                {JapaneseSettings.japanese && (
+                {settings.japanese && (
                   <Md text={KanaUtils.toHiragana(row.example)} />
                 )}
-                {JapaneseSettings.romaji && <Md text={row.example} />}
+                {settings.romaji && <Md text={row.example} />}
               </Flex>
             ),
           },
@@ -73,10 +78,10 @@ export function VerbPresentForm() {
             name: "Keigo form",
             render: (row) => (
               <Flex down center>
-                {JapaneseSettings.japanese && (
+                {settings.japanese && (
                   <Md text={KanaUtils.toHiragana(row.keigoForm)} />
                 )}
-                {JapaneseSettings.romaji && <Md text={row.keigoForm} />}
+                {settings.romaji && <Md text={row.keigoForm} />}
               </Flex>
             ),
           },

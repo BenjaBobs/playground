@@ -1,6 +1,8 @@
 import { ContentBox } from "@src/common/context-box/ContextBox";
 import { Flex } from "@src/common/flex/flex";
 import { JapaneseSettings } from "@src/japanese/japanese-settings";
+import { useService } from "@src/app/services/ServiceProvider";
+import { useNotifyRerender } from "@src/utils/useNotifyRerender";
 import {
   Kana,
   KanaRow,
@@ -30,12 +32,15 @@ function positionToGridArea(
 }
 
 export function KanaTablePage() {
+  const settings = useService(JapaneseSettings);
+  useNotifyRerender(settings);
+
   return (
     <ContentBox>
       <KanaTable
-        hiragana={JapaneseSettings.hiragana}
-        romaji={JapaneseSettings.romaji}
-        katakana={JapaneseSettings.katakana}
+        hiragana={settings.hiragana}
+        romaji={settings.romaji}
+        katakana={settings.katakana}
       />
     </ContentBox>
   );

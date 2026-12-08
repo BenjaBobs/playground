@@ -4,6 +4,8 @@ import { useDevice } from "@src/common/hooks/useDeviceSize";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
 import { JapaneseSettings } from "@src/japanese/japanese-settings";
+import { useService } from "@src/app/services/ServiceProvider";
+import { useNotifyRerender } from "@src/utils/useNotifyRerender";
 
 export const AdjectiveColors = {
   i: "oklch(0.5 0.1 150)",
@@ -11,6 +13,9 @@ export const AdjectiveColors = {
 } as const;
 
 export function AdjectivesOverview() {
+  const settings = useService(JapaneseSettings);
+  useNotifyRerender(settings);
+
   const device = useDevice();
 
   return (
@@ -138,16 +143,16 @@ export function AdjectivesOverview() {
             name: "い",
             render: (row) => (
               <Flex down>
-                {JapaneseSettings.hiragana && JapaneseSettings.casual && (
+                {settings.hiragana && settings.casual && (
                   <Md text={row.i.hiragana} />
                 )}
-                {JapaneseSettings.romaji && JapaneseSettings.casual && (
+                {settings.romaji && settings.casual && (
                   <Md text={row.i.romaji} />
                 )}
-                {JapaneseSettings.hiragana && JapaneseSettings.keigo && (
+                {settings.hiragana && settings.keigo && (
                   <Md text={row.i.hiraganaKeigo} />
                 )}
-                {JapaneseSettings.romaji && JapaneseSettings.keigo && (
+                {settings.romaji && settings.keigo && (
                   <Md text={row.i.romajiKeigo} />
                 )}
               </Flex>
@@ -157,16 +162,16 @@ export function AdjectivesOverview() {
             name: "な",
             render: (row) => (
               <Flex down>
-                {JapaneseSettings.hiragana && JapaneseSettings.casual && (
+                {settings.hiragana && settings.casual && (
                   <Md text={row.na.hiragana} />
                 )}
-                {JapaneseSettings.romaji && JapaneseSettings.casual && (
+                {settings.romaji && settings.casual && (
                   <Md text={row.na.romaji} />
                 )}
-                {JapaneseSettings.hiragana && JapaneseSettings.keigo && (
+                {settings.hiragana && settings.keigo && (
                   <Md text={row.na.hiraganaKeigo} />
                 )}
-                {JapaneseSettings.romaji && JapaneseSettings.keigo && (
+                {settings.romaji && settings.keigo && (
                   <Md text={row.na.romajiKeigo} />
                 )}
               </Flex>

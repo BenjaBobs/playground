@@ -5,10 +5,15 @@ import { Stack } from "@src/common/stack/Stack";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
 import { JapaneseSettings } from "@src/japanese/japanese-settings";
+import { useService } from "@src/app/services/ServiceProvider";
+import { useNotifyRerender } from "@src/utils/useNotifyRerender";
 import { KanaTable } from "@src/japanese/kana-table/KanaTable";
 import { VerbColors } from "@src/japanese/systems/verbs/VerbsOverview";
 
 export function VerbTeForm() {
+  const settings = useService(JapaneseSettings);
+  useNotifyRerender(settings);
+
   return (
     <ContentBox>
       <h1>Te-form</h1>
@@ -41,8 +46,8 @@ export function VerbTeForm() {
             name: "Ending",
             render: (row) => (
               <Flex down>
-                {JapaneseSettings.hiragana && <Md text={row.endingsHiragana} />}
-                {JapaneseSettings.romaji && <Md text={row.endingsRomaji} />}
+                {settings.hiragana && <Md text={row.endingsHiragana} />}
+                {settings.romaji && <Md text={row.endingsRomaji} />}
               </Flex>
             ),
           },
@@ -50,8 +55,8 @@ export function VerbTeForm() {
             name: "Example",
             render: (row) => (
               <Flex down>
-                {JapaneseSettings.hiragana && <Md text={row.exampleHiragana} />}
-                {JapaneseSettings.romaji && <Md text={row.exampleRomaji} />}
+                {settings.hiragana && <Md text={row.exampleHiragana} />}
+                {settings.romaji && <Md text={row.exampleRomaji} />}
               </Flex>
             ),
           },
@@ -59,12 +64,8 @@ export function VerbTeForm() {
             name: "→",
             render: (row) => (
               <Flex down>
-                {JapaneseSettings.hiragana && (
-                  <Md text={row.transformationHiragana} />
-                )}
-                {JapaneseSettings.romaji && (
-                  <Md text={row.transformationRomaji} />
-                )}
+                {settings.hiragana && <Md text={row.transformationHiragana} />}
+                {settings.romaji && <Md text={row.transformationRomaji} />}
               </Flex>
             ),
           },
@@ -72,8 +73,8 @@ export function VerbTeForm() {
             name: "Te-form",
             render: (row) => (
               <Flex down>
-                {JapaneseSettings.hiragana && <Md text={row.teFormHiragana} />}
-                {JapaneseSettings.romaji && <Md text={row.teFormRomaji} />}
+                {settings.hiragana && <Md text={row.teFormHiragana} />}
+                {settings.romaji && <Md text={row.teFormRomaji} />}
               </Flex>
             ),
           },

@@ -4,6 +4,7 @@
     "types": ["bun", "vite/client"]
   },
   "include": [
+    "src/utils/extensions",
     "src/testing",
     "src/**/*.testing.ts",
     "src/**/*.testing.tsx",
