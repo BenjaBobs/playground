@@ -35,10 +35,11 @@ root.render(
   </React.StrictMode>,
 );
 
-import.meta.hot?.dispose(() => {
-  try {
-    root.unmount();
-  } finally {
-    services.dispose();
-  }
-});
+if (import.meta.hot)
+  import.meta.hot.dispose(() => {
+    try {
+      root.unmount();
+    } finally {
+      services.dispose();
+    }
+  });

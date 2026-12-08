@@ -11,7 +11,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-The app currently uses Vite and is served under `/playground/`. Moving the development server and bundler to Bun is a separate migration.
+The app uses Bun's native HTML development server at `http://localhost:3000/playground/`. A single HTML entry provides the SPA fallback for direct deep links. Bun handles TypeScript/JSX, `@src` aliases from `tsconfig.json`, CSS/assets, and development updates (including React Fast Refresh). To choose another port, use `bun run dev --port 3001`.
 
 ## Checks
 
@@ -23,7 +23,7 @@ bun check
 bun test
 ```
 
-Run `bun fmt` to apply formatting. `bun check` checks application code, the Vite configuration, and tests through the TypeScript project references.
+Run `bun fmt` to apply formatting. `bun check` checks application code and tests through the TypeScript project references. Browser declarations use Bun's client HMR types and local CSS/text module declarations without importing the full server/test globals into application code.
 
 Linting is temporarily disabled: the installed Bun version's native `lint` command does not work. No replacement linter is installed. Formatting and type checking are not substitutes for linting.
 
@@ -54,7 +54,7 @@ const browserEnvironment = useService(BrowserEnvironment);
 
 The provider exposes the supplied registry without creating or disposing it. Nested providers are rejected, even when they supply the same registry. `useService(ClassKey)` only looks up an instance; notification subscriptions are separate. Missing providers, missing keys, duplicate registration, and access to disposed registries throw.
 
-`src/program.tsx` creates the registry from the browser window outside React rendering and renders `AppRouter` directly inside `React.StrictMode` and `ServiceProvider`. Its development-only Vite hot-disposal callback unmounts the React root and then disposes the registry, releasing AddressBar listeners, any active scroll ownership and the game timer.
+`src/program.tsx` creates the registry from the browser window outside React rendering and renders `AppRouter` directly inside `React.StrictMode` and `ServiceProvider`. Its development-only Bun hot-disposal callback unmounts the React root and then disposes the registry, releasing AddressBar listeners, any active scroll ownership and the game timer.
 
 Tests register only their needed services, not the production registry. Use a fresh registry per test and keep cleanup in `finally` so a failed assertion cannot skip it:
 
@@ -122,6 +122,6 @@ bun run version
 bun run build
 ```
 
-`version` writes Git commit metadata to `src/version.txt`; it does not bump the package version. The build runs native Bun type checking followed by the existing Vite build and produces `dist/`, including the GitHub Pages `404.html` fallback. GitHub Actions uses the same pinned Bun version and generates version metadata before building.
+`version` writes Git commit metadata to `src/version.txt`; it does not bump the package version. Bun's native text loader inlines this file into the app. The build runs native Bun type checking, clears the generated `dist/` directory, and bundles `index.html` in production mode. Emitted scripts, stylesheets and the favicon use absolute `/playground/` asset paths so they also resolve on direct nested URLs. `dist/404.html` copies the built entry for GitHub Pages' SPA fallback. GitHub Actions already uses the same pinned Bun version, frozen install and scripts; no deployment change is required.
 
 The only package scripts are `dev`, `build`, and `version`.

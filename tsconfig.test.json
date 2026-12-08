@@ -1,9 +1,10 @@
 {
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "types": ["bun", "vite/client"]
+    "types": ["bun"]
   },
   "include": [
+    "src/bun-env.d.ts",
     "src/utils/extensions",
     "src/testing",
     "src/**/*.testing.ts",

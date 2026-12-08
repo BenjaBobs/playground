@@ -8,8 +8,8 @@
     "bun": "1.4.5"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "bun check && vite build && cp dist/index.html dist/404.html",
+    "dev": "bun ./index.html",
+    "build": "bun check && rm -rf dist && bun build ./index.html --outdir dist --public-path /playground/ --production && cp dist/index.html dist/404.html",
     "version": "git log -n 1 --pretty=\"format:%H %aD\" > src/version.txt"
   },
   "dependencies": {
@@ -21,8 +21,6 @@
     "@types/bun": "1.4.5",
     "@types/react": "18.3.4",
     "@types/react-dom": "18.3.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "happy-dom": "21.0.4",
-    "vite": "5.4.2"
+    "happy-dom": "21.0.4"
   }
 }

@@ -3,7 +3,7 @@ import { createRouter } from "./system/createRouter";
 import { NavigationLayout } from "./system/NavigationLayout";
 import { Redirect } from "./system/Redirect";
 import { japaneseRoutes } from "../japanese/japanese-routes";
-import version from "../version.txt?raw";
+import version from "../version.txt";
 
 export const appRouter = createRouter({
   _layout: (outlet: ReactNode): ReactNode => (
