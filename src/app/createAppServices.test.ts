@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntimeFake } from "./environment/RuntimeEnvironment.testing";
 import { createAppServices } from "./createAppServices";
 import { BrowserEnvironment } from "./environment/BrowserEnvironment";
+import { RuntimeEnvironment } from "./environment/RuntimeEnvironment";
 import { AddressBar } from "../navigation/system/AddressBar";
 import { JapaneseSettings } from "../japanese/japanese-settings";
 import { KanaTyperGame } from "../japanese/exercises/kana-typer/KanaTyperGame";
@@ -10,10 +11,12 @@ import { createWindowFake } from "./environment/WindowLike.testing";
 test("creates fresh registries and services even for the same window", () => {
   // Arrange
   const browser = createWindowFake();
+  const firstRuntime = createRuntimeFake();
+  const secondRuntime = createRuntimeFake();
 
   // Act
-  const first = createAppServices(browser, createRuntimeFake());
-  const second = createAppServices(browser, createRuntimeFake());
+  const first = createAppServices(browser, firstRuntime);
+  const second = createAppServices(browser, secondRuntime);
 
   try {
     const firstEnvironment = first.get(BrowserEnvironment);
@@ -24,6 +27,8 @@ test("creates fresh registries and services even for the same window", () => {
     expect(firstEnvironment).not.toBe(secondEnvironment);
     expect(firstEnvironment.window).toBe(browser);
     expect(secondEnvironment.window).toBe(browser);
+    expect(first.get(RuntimeEnvironment)).toBe(firstRuntime);
+    expect(second.get(RuntimeEnvironment)).toBe(secondRuntime);
     expect(first.get(AddressBar)).not.toBe(second.get(AddressBar));
     expect(first.get(JapaneseSettings)).not.toBe(second.get(JapaneseSettings));
     expect(first.get(KanaTyperGame)).not.toBe(second.get(KanaTyperGame));
@@ -62,6 +67,7 @@ test("keeps distinct injected windows independent across teardown", () => {
 
     // Assert
     expect(remainingPathname).toBe("/second");
+    second.get(RuntimeEnvironment);
     second.get(AddressBar);
     second.get(JapaneseSettings);
     second.get(KanaTyperGame);

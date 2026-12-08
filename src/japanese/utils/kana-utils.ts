@@ -25,10 +25,6 @@ export namespace KanaUtils {
   }
 }
 
-if (typeof window !== "undefined") {
-  (window as any).KanaUtils = KanaUtils;
-}
-
 function transpileLangSymbol(
   lookup: Map<string, string>,
   lookahead: number,

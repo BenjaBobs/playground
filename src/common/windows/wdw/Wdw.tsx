@@ -6,6 +6,7 @@ import {
   useRef,
 } from "react";
 import "@src/common/windows/wdw/Wdw.css";
+import { cancelAnimation } from "@src/common/anim/cancelAnimation";
 
 export function Wdw(
   props: PropsWithChildren<{
@@ -87,18 +88,8 @@ class WdwAnimator {
   public dispose() {
     if (!this._anim) return;
 
-    // Replaying replaces finished; observe the current promise before canceling.
-    this._anim.finished.catch((error: unknown) => {
-      if (
-        typeof error !== "object" ||
-        error === null ||
-        !("name" in error) ||
-        error.name !== "AbortError"
-      )
-        throw error;
-    });
     this._anim.onfinish = null;
-    this._anim.cancel();
+    cancelAnimation(this._anim);
   }
 
   private ensureAnimation() {

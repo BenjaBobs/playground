@@ -1,40 +1,26 @@
-import { useEffect, useReducer } from "react";
-
-const listeners = new Set<() => void>();
-const deviceChecks = {
-  isMobile: true,
-  isTablet: true,
-  isDesktop: true,
-  isDesktopBig: true,
-};
-
-computeDeviceChecks();
-
-function computeDeviceChecks() {
-  deviceChecks.isMobile = window.innerWidth <= 768;
-  deviceChecks.isTablet = window.innerWidth <= 1024;
-  deviceChecks.isDesktop = window.innerWidth <= 1920;
-  deviceChecks.isDesktopBig = window.innerWidth > 1920;
-
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-window.addEventListener("resize", computeDeviceChecks);
+import { useCallback, useSyncExternalStore } from "react";
+import { BrowserEnvironment } from "@src/app/environment/BrowserEnvironment";
+import { useService } from "@src/app/services/ServiceProvider";
 
 export function useDevices() {
-  const rerender = useReducer((x) => x + 1, 0)[1];
+  const browser = useService(BrowserEnvironment).window;
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      browser.addEventListener("resize", listener);
 
-  useEffect(() => {
-    listeners.add(rerender);
+      return () => browser.removeEventListener("resize", listener);
+    },
+    [browser],
+  );
+  const readWidth = useCallback(() => browser.innerWidth, [browser]);
+  const width = useSyncExternalStore(subscribe, readWidth, readWidth);
 
-    return () => {
-      listeners.delete(rerender);
-    };
-  }, [rerender]);
-
-  return { ...deviceChecks };
+  return {
+    isMobile: width <= 768,
+    isTablet: width <= 1024,
+    isDesktop: width <= 1920,
+    isDesktopBig: width > 1920,
+  };
 }
 
 export function useDevice() {

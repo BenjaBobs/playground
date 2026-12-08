@@ -11,6 +11,7 @@ export interface WindowFake extends WindowLike {
     forward(): void;
   };
   dispatch(type: BrowserEventType): void;
+  resizeTo(width: number): void;
   getListenerCount(): number;
 }
 
@@ -23,6 +24,7 @@ export function createWindowFake(
   const entries = [{ url: url.href, state: structuredClone(initialState) }];
   let index = 0;
   let scrollTop = 0;
+  let innerWidth = 1024;
   const listeners = new Map<BrowserEventType, Set<() => void>>();
   const dispatch = (type: BrowserEventType) => {
     for (const listener of [...(listeners.get(type) ?? [])]) listener();
@@ -64,6 +66,13 @@ export function createWindowFake(
       forward: () => traverse(1),
     },
     document: { getElementById: () => null },
+    get innerWidth() {
+      return innerWidth;
+    },
+    resizeTo(width) {
+      innerWidth = width;
+      dispatch("resize");
+    },
     get scrollY() {
       return scrollTop;
     },

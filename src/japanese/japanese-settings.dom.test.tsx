@@ -9,23 +9,15 @@ import { createRouter } from "../navigation/system/createRouter";
 import { runWithReactDom } from "../testing/runWithReactDom.testing";
 import { JapaneseSettingsCard } from "./JapaneseSettingsCard";
 import { JapaneseSettings } from "./japanese-settings";
+import { KanaTablePage } from "./kana-table/KanaTable";
+import { AdjectivesOverview } from "./systems/adjectives/AdjectivesOverview";
+import { VerbsOverview } from "./systems/verbs/VerbsOverview";
+import { VerbPresentForm } from "./systems/verbs/forms/VerbPresentForm";
+import { VerbTeForm } from "./systems/verbs/forms/VerbTeForm";
 
 test("controls and all cached page readers update within their own app scope", async () => {
-  // Arrange: page modules still import browser-dependent shared helpers.
-  await runWithReactDom(async (client) => {
-    const [
-      { KanaTablePage },
-      { AdjectivesOverview },
-      { VerbsOverview },
-      { VerbPresentForm },
-      { VerbTeForm },
-    ] = await Promise.all([
-      import("./kana-table/KanaTable"),
-      import("./systems/adjectives/AdjectivesOverview"),
-      import("./systems/verbs/VerbsOverview"),
-      import("./systems/verbs/forms/VerbPresentForm"),
-      import("./systems/verbs/forms/VerbTeForm"),
-    ]);
+  // Arrange
+  await runWithReactDom((client) => {
     const first = createAppServices(createWindowFake(), createRuntimeFake());
     const second = createAppServices(createWindowFake(), createRuntimeFake());
     const firstSettings = first.get(JapaneseSettings);

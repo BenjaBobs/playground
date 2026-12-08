@@ -3,6 +3,7 @@ import { useService } from "../../app/services/ServiceProvider";
 import { AddressBar } from "./AddressBar";
 import type { LinkUrl } from "./LinkUrl";
 import { isAppPath } from "../base-path";
+import { RuntimeEnvironment } from "../../app/environment/RuntimeEnvironment";
 
 export type LinkProps = Omit<
   AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -14,6 +15,7 @@ export type LinkProps = Omit<
 
 export function Link(props: LinkProps) {
   const addressBar = useService(AddressBar);
+  const runtime = useService(RuntimeEnvironment);
   const touchedAt = useRef<number | null>(null);
 
   const anchorProps = { ...props };
@@ -55,7 +57,7 @@ export function Link(props: LinkProps) {
     if (
       props.shouldPreventInstantTouchClick &&
       touchedAt.current !== null &&
-      Date.now() - touchedAt.current < 100
+      runtime.nowMs() - touchedAt.current < 100
     )
       return;
 
@@ -67,7 +69,7 @@ export function Link(props: LinkProps) {
       {...anchorProps}
       href={props.to}
       onTouchStart={(event) => {
-        touchedAt.current = Date.now();
+        touchedAt.current = runtime.nowMs();
         props.onTouchStart?.(event);
       }}
       onClick={navigateToLink}

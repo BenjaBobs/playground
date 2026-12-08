@@ -1,4 +1,4 @@
-import { expect, spyOn, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { createRuntimeFake } from "../../app/environment/RuntimeEnvironment.testing";
 import { act, StrictMode, type ReactNode } from "react";
 import { AppRouter } from "./AppRouter";
@@ -264,49 +264,52 @@ test("active links use path boundaries and exact aria-current, not bare prefixes
 
 test("first touch can reveal a breadcrumb without navigating; later click follows it", async () => {
   // Arrange
-  const clock = spyOn(Date, "now");
-  let now = 1000;
-  clock.mockImplementation(() => now);
+  await runWithApp("/playground/home", (app) => {
+    app.client.render(
+      <ServiceProvider services={app.services}>
+        <Link
+          to={app.router.playground.japanese.kana._createLink()}
+          shouldPreventInstantTouchClick
+        >
+          Touch
+        </Link>
+      </ServiceProvider>,
+    );
+    const anchor = app.client.container.querySelector("a")!;
 
-  try {
-    await runWithApp("/playground/home", (app) => {
-      app.client.render(
-        <ServiceProvider services={app.services}>
-          <Link
-            to={app.router.playground.japanese.kana._createLink()}
-            shouldPreventInstantTouchClick
-          >
-            Touch
-          </Link>
-        </ServiceProvider>,
+    // Act
+    act(() => {
+      anchor.dispatchEvent(new window.Event("touchstart", { bubbles: true }));
+      anchor.dispatchEvent(
+        new window.MouseEvent("click", { bubbles: true, cancelable: true }),
       );
-      const anchor = app.client.container.querySelector("a")!;
-
-      // Act
-      act(() => {
-        anchor.dispatchEvent(new window.Event("touchstart", { bubbles: true }));
-        anchor.dispatchEvent(
-          new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-        );
-      });
-
-      // Assert
-      expect(app.addressBar.path).toBe("/playground/home");
-
-      // Act
-      now += 150;
-      act(() =>
-        anchor.dispatchEvent(
-          new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-        ),
-      );
-
-      // Assert
-      expect(app.addressBar.path).toBe("/playground/japanese/kana");
     });
-  } finally {
-    clock.mockRestore();
-  }
+
+    // Assert
+    expect(app.addressBar.path).toBe("/playground/home");
+
+    // Act
+    app.runtime.advanceBy(99);
+    act(() =>
+      anchor.dispatchEvent(
+        new window.MouseEvent("click", { bubbles: true, cancelable: true }),
+      ),
+    );
+
+    // Assert
+    expect(app.addressBar.path).toBe("/playground/home");
+
+    // Act
+    app.runtime.advanceBy(1);
+    act(() =>
+      anchor.dispatchEvent(
+        new window.MouseEvent("click", { bubbles: true, cancelable: true }),
+      ),
+    );
+
+    // Assert
+    expect(app.addressBar.path).toBe("/playground/japanese/kana");
+  });
 });
 
 test("scroll restoration distinguishes entries, fresh revisits, replace and fragments", async () => {
@@ -419,6 +422,7 @@ async function runWithApp(
   path: string,
   run: (app: {
     browser: WindowFake;
+    runtime: ReturnType<typeof createRuntimeFake>;
     addressBar: AddressBar;
     services: ReturnType<typeof createAppServices>;
     router: ReturnType<typeof createTestRouter>;
@@ -426,7 +430,8 @@ async function runWithApp(
   }) => void,
 ): Promise<void> {
   const browser = createWindowFake(path);
-  const services = createAppServices(browser, createRuntimeFake());
+  const runtime = createRuntimeFake();
+  const services = createAppServices(browser, runtime);
   const router = createTestRouter();
 
   try {
@@ -444,6 +449,7 @@ async function runWithApp(
       );
       run({
         browser,
+        runtime,
         services,
         router,
         client,

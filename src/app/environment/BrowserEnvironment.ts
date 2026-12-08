@@ -2,7 +2,7 @@ export class BrowserEnvironment {
   constructor(public readonly window: WindowLike) {}
 }
 
-export type BrowserEventType = "popstate" | "hashchange" | "scroll";
+export type BrowserEventType = "popstate" | "hashchange" | "scroll" | "resize";
 
 export interface WindowLike {
   readonly location: LocationLike;
@@ -11,6 +11,7 @@ export interface WindowLike {
     getElementById(id: string): { scrollIntoView(): void } | null;
   };
   readonly scrollY: number;
+  readonly innerWidth: number;
   scrollTo(x: number, y: number): void;
   addEventListener(
     type: BrowserEventType,

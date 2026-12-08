@@ -9,11 +9,11 @@ import { RouterProvider } from "../../../navigation/system/active-route";
 import { createRouter } from "../../../navigation/system/createRouter";
 import { runWithReactDom } from "../../../testing/runWithReactDom.testing";
 import { KanaTyperGame } from "./KanaTyperGame";
+import { KanaTyper } from "./KanaTyper";
 
 test("cached route content and settings update only their own app and retain learning across visits", async () => {
   // Arrange: no Beyond/observer wrapper; both apps share the exact same route element.
   await runWithReactDom(async (client) => {
-    const { KanaTyper } = await import("./KanaTyper");
     const firstRuntime = createRuntimeFake(() => 0);
     const secondRuntime = createRuntimeFake(() => 0);
     for (const [runtime, kana] of [
@@ -169,8 +169,7 @@ test("cached route content and settings update only their own app and retain lea
 
 test("timer notifications render scores and move local focus to reset and back, including Strict Mode remounts", async () => {
   // Arrange
-  await runWithReactDom(async (client) => {
-    const { KanaTyper } = await import("./KanaTyper");
+  await runWithReactDom((client) => {
     const runtime = createRuntimeFake(() => 0);
     const services = createAppServices(createWindowFake(), runtime);
     const game = services.get(KanaTyperGame);

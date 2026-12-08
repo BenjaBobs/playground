@@ -12,7 +12,7 @@ export function createRuntimeFake(random: () => number = () => 0.5) {
     kind: "read" | "write" | "remove";
     key: string;
   }[] = [];
-  const runtime: RuntimeEnvironment = {
+  const runtime = {
     storage: {
       getItem(key) {
         storageOperations.push({ kind: "read", key });
@@ -38,7 +38,7 @@ export function createRuntimeFake(random: () => number = () => 0.5) {
         intervals.delete(id);
       };
     },
-  };
+  } satisfies RuntimeEnvironment;
 
   return {
     ...runtime,

@@ -37,11 +37,12 @@ Tests use `bun:test` and run sequentially within each file. Do not enable `test.
 
 `src/app/services/ServiceRegistry.ts` is a small class-keyed dictionary. Callers construct instances explicitly; registration never invokes constructors or auto-wires dependencies. Keys are class references, including abstract classes, rather than names.
 
-`BrowserEnvironment` holds an injected structural `WindowLike` reference. Its location, history, anchor lookup, scroll, and listener contracts accept a real browser window or a small test fake. It does not read browser globals or install listeners during construction.
+`BrowserEnvironment` holds an injected structural `WindowLike` reference. Its location, history, anchor lookup, scroll, viewport width, and listener contracts accept a real browser window or a small test fake. It does not read browser globals or install listeners during construction.
 
 ```tsx
 const services = createAppServices(browser, runtime); // supplied WindowLike and RuntimeEnvironment
-// Registers fresh BrowserEnvironment, AddressBar, JapaneseSettings and KanaTyperGame instances.
+// Registers fresh BrowserEnvironment, AddressBar, JapaneseSettings and KanaTyperGame instances,
+// plus the supplied RuntimeEnvironment under its abstract class key.
 // Registry disposal releases AddressBar listeners and the game timer.
 <ServiceProvider services={services}>
   <App />
@@ -72,11 +73,13 @@ try {
 }
 ```
 
-`createWindowFake` in `src/app/environment/WindowLike.testing.ts` provides deterministic same-document history traversal, events, and a scroll counter. It does not emulate browser layout or networking. Provider tests render their own trees with `renderToStaticMarkup`, without installing browser globals.
+`createWindowFake` in `src/app/environment/WindowLike.testing.ts` provides deterministic same-document history traversal, events, viewport resizing, and a scroll counter. It does not emulate browser layout or networking. Provider tests render their own trees with `renderToStaticMarkup`, without installing browser globals.
 
 Registration borrows an instance unless given an explicit cleanup callback, such as `services.register(Service, instance, () => instance.dispose())`. Disposal runs callbacks once in reverse registration order, attempts all of them, and rethrows the first failure. To substitute a service, register a compatible fake under the original class key in a fresh registry.
 
-Service scopes, navigation, Japanese settings and Kana Typer state are instance-owned. Some shared helpers still have legacy state or ambient access until their separate migration; this is not yet whole-app environment isolation.
+Service scopes, navigation, Japanese settings, Kana Typer state, and shared viewport/animation helpers use explicitly supplied environments. `useDevices` subscribes to its injected window only while mounted and removes its resize listener on cleanup. `Link` uses the supplied runtime clock for its touch guard. Each `Animator` owns its animation collection; committed-ref effects create animations without polling, and its controls use the runtime scheduler. Unmounting cancels owned animations and timers, including during Strict Mode remounts.
+
+Ambient browser, storage, clock, and repeating-scheduler implementations are supplied at the production composition boundary in `program.tsx`. The retained Array/String prototype patches and their shared preload remain intentional exceptions; `Array.random` still uses ambient randomness. Navigation entry IDs still call `crypto.randomUUID()` in `AddressBar`; moving that source behind an explicit dependency is separate follow-up work. Router declaration diagnostics also retain `console.warn`. DOM animations and layout use component-owned refs and their owning document/realm rather than ambient element constructors. Sequential happy-dom tests verify scope isolation and cleanup, not native-browser layout or animation timing.
 
 `JapaneseSettings` in `src/japanese/japanese-settings.ts` is a React-free notifying service registered once per app. Its six boolean preferences default to true and persist only in memory for that app instance, including across page remounts. Setters publish actual changes and skip unchanged values. The settings card and each kana/grammar page that reads preferences use `useService(JapaneseSettings)` and `useNotifyRerender(settings)` directly, so updates do not depend on parent renders. Separate app registries have independent preferences.
 

@@ -5,7 +5,7 @@ import {
 import { ServiceRegistry } from "./services/ServiceRegistry";
 import { AddressBar } from "../navigation/system/AddressBar";
 import { JapaneseSettings } from "../japanese/japanese-settings";
-import type { RuntimeEnvironment } from "./environment/RuntimeEnvironment";
+import { RuntimeEnvironment } from "./environment/RuntimeEnvironment";
 import { KanaTyperGame } from "../japanese/exercises/kana-typer/KanaTyperGame";
 
 export function createAppServices(
@@ -19,6 +19,7 @@ export function createAppServices(
 
   return new ServiceRegistry()
     .register(BrowserEnvironment, new BrowserEnvironment(browser))
+    .register(RuntimeEnvironment, runtime)
     .register(AddressBar, addressBar, () => addressBar.dispose())
     .register(JapaneseSettings, new JapaneseSettings())
     .register(KanaTyperGame, game, () => game.stop());
