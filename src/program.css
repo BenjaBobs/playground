@@ -3,10 +3,6 @@
     display: none;
   }
 }
-@font-face {
-  font-family: "Noto Sans JP";
-  src: url(Noto+Sans+JP.woff2) format("woff2");
-}
 input,
 button,
 textarea,
