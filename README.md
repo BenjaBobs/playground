@@ -25,13 +25,30 @@ bun test
 
 Run `bun fmt` to apply formatting. `bun check` checks application code and tests through the TypeScript project references. Browser declarations use Bun's client HMR types and local CSS/text module declarations without importing the full server/test globals into application code.
 
-Linting is temporarily disabled: the installed Bun version's native `lint` command does not work. No replacement linter is installed. Formatting and type checking are not substitutes for linting.
+Linting remains disabled: with Bun 1.4.5, `bun lint` reports `Script not found "lint"`. No replacement linter or lint script is installed. Formatting and type checking are not substitutes for linting.
 
 Place test files beside their implementation, using names such as `kana-utils.test.ts` or `Component.test.tsx`. Bun scans the project normally; `bunfig.toml` excludes only the local reference prototypes in `tmp/`. Adopted prototype tests belong beside the modules they test. Colocated tests, `*.testing.ts`/`*.testing.tsx` fixtures, and shared `src/testing/` helpers are checked separately from browser application code so Bun's test types and the DOM harness's Node types do not become ambient application types.
 
 `bunfig.toml` preloads `src/utils/extensions.ts` before tests. This explicit-import entrypoint is also imported by `program.tsx`, so tests and the application use the same prototype patches, including the String trim overrides with custom arguments and space-only defaults. Keep patch modules in `src/utils/extensions/` and add their imports to the shared entrypoint.
 
 Tests use `bun:test` and run sequentially within each file. Do not enable `test.concurrent` or `--concurrent` for tests sharing React/browser globals. File-level parallelism is not enabled until isolation is verified. Kana logic, service infrastructure, and React context lookup tests run without a DOM. Context tests use the installed `react-dom/server` renderer; they do not verify client effects or establish concurrent DOM isolation. DOM tests use `runWithReactDom` from `src/testing/runWithReactDom.testing.ts`, which supplies React DOM with the test-only `happy-dom` dependency. It creates a window and root per call, awaits the test callback, unmounts in `finally`, awaits `window.happyDOM.close()`, and restores the temporary globals. These tests remain sequential; restoring globals does not make concurrent React rendering safe.
+
+## Project structure
+
+- `index.html` is Bun's HTML entry; `src/program.tsx` supplies production environments, creates app services and mounts React.
+- `src/app/` owns environment contracts, service registration and the React service provider.
+- `src/navigation/app-routes.tsx` composes feature routes; `src/navigation/system/` owns reusable routing and navigation behavior.
+- `src/japanese/` owns the current Japanese area's routes, content, settings and exercises.
+- `src/common/`, `src/shared/` and `src/utils/` hold reusable components, behavior and utilities rather than feature declarations.
+- `src/testing/` holds shared DOM test infrastructure; feature tests and small fakes stay beside their implementations.
+
+### Add an independent area
+
+1. Put the area's components, React-free state, content and CSS in its own directory, such as `src/notes/`. Do not add its declarations to the Japanese area or reusable routing internals.
+2. Declare a static subtree in `src/notes/notes-routes.tsx` with `createRouter(definition, "/playground/notes")`. Give its root `_meta.label` for the menu and `_render` or `_index` for its landing page. Compose it as `notes: notesRoutes` under `playground` in `src/navigation/app-routes.tsx`; the declared mount path must match that location. Use generated `_createLink()` paths with `Link` or `Redirect`, not manually assembled internal URLs.
+3. Keep mutable state out of the static route graph. If the area needs app-owned shared state, construct its service explicitly in `createAppServices` with supplied environment dependencies and register it by its class key. Register cleanup for owned listeners or timers. Components retrieve it with `useService`; subscribe to notifications separately as described below. An area with only local component state needs no service registration.
+4. Colocate core tests and exercise them without a DOM. For client effects, use the sequential DOM harness with a small route fixture and only the services the test needs, not the production registry. Use independent registries and environment fakes to verify that two app instances do not share mutable state.
+5. Run the checks and production build documented here before review. Keep new URLs under `/playground/` so the existing Pages asset prefix and `404.html` fallback apply. Native-browser layout, deep-link serving and HMR still need separate browser verification.
 
 ## App services
 
@@ -52,7 +69,7 @@ const services = createAppServices(browser, runtime); // supplied WindowLike and
 const browserEnvironment = useService(BrowserEnvironment);
 ```
 
-The provider exposes the supplied registry without creating or disposing it. Nested providers are rejected, even when they supply the same registry. `useService(ClassKey)` only looks up an instance; notification subscriptions are separate. Missing providers, missing keys, duplicate registration, and access to disposed registries throw.
+The provider exposes the supplied registry without creating or disposing it. Nested providers are rejected, even when they supply the same registry. `useService(ClassKey)` only looks up an instance; notification subscriptions are separate. Missing providers, missing keys, duplicate registration, and access to disposed registries throw. The opt-in `services.assertAllUsed()` throws for registrations not yet retrieved; use it for focused test registries, not as an unconditional production startup gate for areas that have not been visited.
 
 `src/program.tsx` creates the registry from the browser window outside React rendering and renders `AppRouter` directly inside `React.StrictMode` and `ServiceProvider`. Its development-only Bun hot-disposal callback unmounts the React root and then disposes the registry, releasing AddressBar listeners, any active scroll ownership and the game timer.
 
@@ -105,7 +122,7 @@ The core snapshots declarations and builds fresh runtime trees, including pathle
 
 Existing page URLs and their casing remain unchanged under `/playground/`. The root/base index replaces the URL with `/playground/home`; Japanese and exercises indexes replace it with their kana and Kana Typer pages. These redirects preserve query/hash components and run after rendering. Systems and verbs keep their overview pages. Unknown URLs display a not-found page rather than redirecting to a first child.
 
-AddressBar accepts an injected `WindowLike` and owns removable popstate/hashchange listeners. `setUrl` resolves full/relative URLs, while `setPath`, `setSearch`, and `setQueryParam` preserve unrelated URL parts. Writes default to push; pass `"replace"` to replace. Unchanged full URLs are no-ops and cross-origin writes throw. Subscribe separately from `useService(AddressBar)`; lookup alone does not subscribe.
+AddressBar accepts an injected `WindowLike` and owns removable popstate/hashchange listeners. `setUrl` resolves full/relative URLs, while `setPath`, `setSearch`, and `setQueryParam` preserve unrelated URL parts. Writes default to push; pass `"replace"` to replace. Unchanged full URLs are no-ops and cross-origin writes throw. Subscribe separately from `useService(AddressBar)`; lookup alone does not subscribe. React search-parameter hooks remain deferred; the imperative search APIs do not provide a reactive hook.
 
 History entry identity is stored in the reserved `__playgroundNavigation` namespace with an owner marker and entry ID. Ordinary record fields are preserved. Non-record state, including null and arrays, is retained as `__playgroundNavigation.applicationState`. An incompatible existing namespace throws rather than being overwritten. `__getNavigation()` exposes immutable navigation metadata for scroll restoration, not feature state.
 
@@ -122,6 +139,8 @@ bun run version
 bun run build
 ```
 
-`version` writes Git commit metadata to `src/version.txt`; it does not bump the package version. Bun's native text loader inlines this file into the app. The build runs native Bun type checking, clears the generated `dist/` directory, and bundles `index.html` in production mode. Emitted scripts, stylesheets and the favicon use absolute `/playground/` asset paths so they also resolve on direct nested URLs. `dist/404.html` copies the built entry for GitHub Pages' SPA fallback. GitHub Actions already uses the same pinned Bun version, frozen install and scripts; no deployment change is required.
+`version` writes Git commit metadata to `src/version.txt`; it does not bump the package version. Bun's native text loader inlines this file into the app. The build runs native Bun type checking, clears the generated `dist/` directory, and bundles `index.html` in production mode. Emitted scripts, stylesheets and the favicon use absolute `/playground/` asset paths so they also resolve on direct nested URLs. `dist/404.html` copies the built entry for GitHub Pages' SPA fallback.
+
+The Pages workflow uses the pinned Bun version and a frozen-lockfile install, then runs `bun fmt --check`, `bun check` and `bun test` before generating version metadata and building. A failed check prevents artifact upload and deployment. Pushes to `main` and manual workflow runs deploy the resulting `dist/`; the local commands above only generate metadata and build files.
 
 The only package scripts are `dev`, `build`, and `version`.
