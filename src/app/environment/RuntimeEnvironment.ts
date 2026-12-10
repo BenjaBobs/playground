@@ -7,6 +7,8 @@ export abstract class RuntimeEnvironment {
   };
   abstract nowMs(): number;
   abstract random(): number;
+  /** Standalone callback creating fresh IDs without collisions across app remounts. */
+  abstract readonly createId: () => string;
   /** Runs the callback every intervalMs. Returns an idempotent function that cancels the interval. */
   abstract repeat(callback: () => void, intervalMs: number): () => void;
 }

@@ -15,7 +15,7 @@ export function createAppServices(
   const game = new KanaTyperGame(runtime);
   game.initialize();
 
-  const addressBar = new AddressBar(browser);
+  const addressBar = new AddressBar(browser, runtime.createId);
 
   return new ServiceRegistry()
     .register(BrowserEnvironment, new BrowserEnvironment(browser))

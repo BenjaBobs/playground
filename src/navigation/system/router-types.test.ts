@@ -1,4 +1,3 @@
-import { describe, expect, test } from "bun:test";
 import type { BoundSubtree } from "./active-route";
 import {
   createRouter,
@@ -40,7 +39,7 @@ const routes = createRouter({
   },
 });
 
-// Compile-time assertions kept out of runtime; tsc checks the body.
+// Compile-time assertions validated by bun check; never invoked at runtime.
 function typeAssertions() {
   // _createLink on a two-param leaf requires exactly those params (unbound).
   type LinkArg = Parameters<
@@ -76,16 +75,3 @@ function typeAssertions() {
   createRouter({ _render: () => null, _nope: { _render: () => null } });
 }
 void typeAssertions;
-
-describe("router exposed types", () => {
-  test("type-level contract compiles (assertions validated by tsc)", () => {
-    // Arrange
-    const createCountryLink = routes[":country"]._createLink;
-
-    // Act
-    const linkBuilderType = typeof createCountryLink;
-
-    // Assert
-    expect(linkBuilderType).toBe("function");
-  });
-});

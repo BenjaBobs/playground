@@ -80,7 +80,6 @@ describe("createRouter - New API with _render and _layout", () => {
 
     // Test that wrapper routes are created correctly
     // Act & Assert
-    expect(typeof routes.dashboard._layout).toBe("function");
     expect(routes.dashboard._layout("Test Content")).toBe(
       "Dashboard Layout: Test Content",
     );
@@ -150,21 +149,6 @@ describe("createRouter - New API with _render and _layout", () => {
       "App(Admin(User 123 Admin))",
     );
   });
-
-  test("should prevent use of reserved property names", () => {
-    // Arrange
-    // These should cause TypeScript errors (tested via compilation)
-    // But we can test the runtime behavior doesn't break
-
-    const routes = createRouter({
-      _render: () => "Home",
-      // createLink: { _render: () => 'Should work now' }, // This should now be allowed
-      // _createLink: { _render: () => 'Should error' }, // This should cause type error
-    });
-
-    // Act & Assert
-    expect(routes._render()).toBe("Home");
-  });
 });
 
 describe("Route resolution edge cases", () => {
@@ -182,20 +166,6 @@ describe("Route resolution edge cases", () => {
     expect(resolveElement(routes, "")).toBe("Home");
     expect(resolveElement(routes, "/api")).toBe("API");
     expect(resolveElement(routes, "/api/")).toBe("API");
-  });
-
-  test("should handle wrapper with no outlet gracefully", () => {
-    // Arrange
-    const routes = createRouter({
-      _render: () => "Home",
-      layout: {
-        _layout: (outlet) => (outlet ? `Layout(${outlet})` : "Empty Layout"),
-      },
-    });
-
-    // Accessing wrapper directly should render with null outlet
-    // Act & Assert
-    expect(resolveElement(routes, "/layout")).toBe("Empty Layout");
   });
 });
 

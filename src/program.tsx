@@ -20,6 +20,7 @@ const services = createAppServices(window, {
   },
   nowMs: () => Date.now(),
   random: () => Math.random(),
+  createId: () => window.crypto.randomUUID(),
   repeat: (callback, period) => {
     const handle = setInterval(callback, period);
 

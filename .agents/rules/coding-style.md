@@ -52,6 +52,14 @@ Choose names that explain intent where they are used, without requiring the read
 - Make names proportionate to their visibility. Exported functions, types, constants, and members need enough subject and purpose to be understandable at their use sites and avoid collisions with unrelated APIs. Supply that context in the name or a meaningful owning type/module; avoid broad standalone exports such as `process`, `Options`, or `Result`. Short, general names are reasonable inside a small closed scope where the surrounding code supplies their meaning.
 - Reserve the leading `__` prefix for infrastructure metadata members and their accessors, including backing metadata fields. This distinguishes bookkeeping from domain state and leaves ordinary member names available to implementing types.
 
+## Test coverage
+
+Before adding a case or assertion, compare it with existing coverage and identify the distinct failure it should catch. Extend an existing case when it already exercises the same scenario; add a separate case when it protects a distinct failure mode. Repeated assertions after different actions can verify a state transition or lack of change and are not redundant merely because their expected values match.
+
+Keep unit tests focused on the owning mechanism. Integration tests should verify wiring, lifecycle or interactions that unit tests cannot establish, rather than replaying the same behavior through a larger setup. Keep type-only assertions in code checked by the type checker; a runtime assertion that a fixture is a function does not validate them.
+
+Keep test doubles faithful to supported dependency contracts. Do not invent receiver requirements, side effects or other behavior solely to justify an implementation or its test. Test application behavior rather than language or library guarantees.
+
 ## Test structure
 
 Mark the Arrange, Act, and Assert phases explicitly with comments in every test, including table-driven cases. Keep fixture setup, the operation under test, and verification distinct. For table-driven tests, the Arrange comment can accompany the case data. Use `// Act & Assert` when a matcher must execute the action while verifying it, such as an exception assertion. Mark further Act/Assert phases explicitly when testing a sequence of state changes.

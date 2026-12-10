@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, mock, test } from "bun:test";
 import { createRuntimeFake } from "./environment/RuntimeEnvironment.testing";
 import { createAppServices } from "./createAppServices";
 import { BrowserEnvironment } from "./environment/BrowserEnvironment";
@@ -12,7 +12,10 @@ test("creates fresh registries and services even for the same window", () => {
   // Arrange
   const browser = createWindowFake();
   const firstRuntime = createRuntimeFake();
-  const secondRuntime = createRuntimeFake();
+  const secondRuntime = {
+    ...createRuntimeFake(),
+    createId: mock(() => "second-app-entry"),
+  };
 
   // Act
   const first = createAppServices(browser, firstRuntime);
@@ -32,10 +35,13 @@ test("creates fresh registries and services even for the same window", () => {
     expect(first.get(AddressBar)).not.toBe(second.get(AddressBar));
     expect(first.get(JapaneseSettings)).not.toBe(second.get(JapaneseSettings));
     expect(first.get(KanaTyperGame)).not.toBe(second.get(KanaTyperGame));
+
+    expect(first.get(AddressBar).__getNavigation().entryId).toBe(
+      second.get(AddressBar).__getNavigation().entryId,
+    );
+    expect(secondRuntime.createId).not.toHaveBeenCalled();
+
     first.assertAllUsed();
-    second.get(AddressBar);
-    second.get(JapaneseSettings);
-    second.get(KanaTyperGame);
     second.assertAllUsed();
   } finally {
     first.dispose();
@@ -55,10 +61,22 @@ test("keeps distinct injected windows independent across teardown", () => {
   try {
     const firstWindow = first.get(BrowserEnvironment).window;
     const secondWindow = second.get(BrowserEnvironment).window;
+    const firstAddressBar = first.get(AddressBar);
+    const secondAddressBar = second.get(AddressBar);
 
     // Assert
     expect(firstWindow).toBe(firstBrowser);
     expect(secondWindow).toBe(secondBrowser);
+
+    expect(firstAddressBar.__getNavigation().entryId).toBe("entry-1");
+    expect(secondAddressBar.__getNavigation().entryId).toBe("entry-1");
+
+    // Act
+    firstAddressBar.setPath("/first/next");
+
+    // Assert
+    expect(firstAddressBar.__getNavigation().entryId).toBe("entry-2");
+    expect(secondAddressBar.__getNavigation().entryId).toBe("entry-1");
 
     // Act
     first.dispose();
@@ -67,8 +85,14 @@ test("keeps distinct injected windows independent across teardown", () => {
 
     // Assert
     expect(remainingPathname).toBe("/second");
+
+    // Act
+    secondAddressBar.setPath("/second/next");
+
+    // Assert
+    expect(secondAddressBar.__getNavigation().entryId).toBe("entry-2");
+
     second.get(RuntimeEnvironment);
-    second.get(AddressBar);
     second.get(JapaneseSettings);
     second.get(KanaTyperGame);
     second.assertAllUsed();

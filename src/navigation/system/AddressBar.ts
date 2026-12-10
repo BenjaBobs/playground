@@ -20,7 +20,10 @@ export class AddressBar extends NotifyingClass {
   private readonly scrollCleanups = new Set<() => void>();
   private releaseScrollOwnership: (() => void) | undefined;
 
-  constructor(private readonly window: WindowLike) {
+  constructor(
+    private readonly window: WindowLike,
+    private readonly createEntryId: () => string,
+  ) {
     super();
 
     this.__navigation = Object.freeze({
@@ -86,7 +89,7 @@ export class AddressBar extends NotifyingClass {
 
     const previousScrollTop = this.scrollTop;
     const entryId =
-      mode === "replace" ? this.__navigation.entryId : crypto.randomUUID();
+      mode === "replace" ? this.__navigation.entryId : this.createEntryId();
     const state = this.withEntryId(this.window.history.state, entryId);
 
     if (mode === "push") this.window.history.pushState(state, "", nextUrl.href);
@@ -243,7 +246,7 @@ export class AddressBar extends NotifyingClass {
     const metadata = readHistoryMetadata(this.window.history.state);
     if (metadata) return metadata.entryId;
 
-    const entryId = crypto.randomUUID();
+    const entryId = this.createEntryId();
     this.window.history.replaceState(
       this.withEntryId(this.window.history.state, entryId),
       "",

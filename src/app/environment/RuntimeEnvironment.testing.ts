@@ -3,6 +3,7 @@ import type { RuntimeEnvironment } from "./RuntimeEnvironment";
 export function createRuntimeFake(random: () => number = () => 0.5) {
   let now = 0;
   let nextId = 0;
+  let nextEntryId = 0;
   const intervals = new Map<
     number,
     { callback: () => void; period: number; nextAt: number }
@@ -30,6 +31,7 @@ export function createRuntimeFake(random: () => number = () => 0.5) {
     },
     nowMs: () => now,
     random,
+    createId: () => `entry-${++nextEntryId}`,
     repeat(callback, period) {
       const id = nextId++;
       intervals.set(id, { callback, period, nextAt: now + period });

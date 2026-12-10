@@ -59,25 +59,17 @@ describe("_bind (curried params)", () => {
     expect(LinkUrl.unwrap(dk.return._createLink())).toBe("/dk/return");
     expect(LinkUrl.unwrap(se.return._createLink())).toBe("/se/return");
   });
-
-  test("type-safety (compile-time, validated by tsc)", () => {
-    // Arrange
-    // Type-only assertions: tsc checks this body, but it is never executed — the negative cases would
-    // throw at runtime now that createLink is fail-fast on missing params.
-    function assertTypes() {
-      const dk = routes[":country"]._bind({ country: "dk" });
-
-      // @ts-expect-error slug is still required after binding only country
-      dk.item[":slug"]._createLink({});
-
-      // @ts-expect-error 'nope' is not a param of the ':country' node
-      routes[":country"]._bind({ nope: "x" });
-    }
-
-    // Act
-    const assertionType = typeof assertTypes;
-
-    // Assert
-    expect(assertionType).toBe("function");
-  });
 });
+
+void assertTypes;
+
+// Checked by bun check; never invoked because the negative cases throw at runtime.
+function assertTypes() {
+  const dk = routes[":country"]._bind({ country: "dk" });
+
+  // @ts-expect-error slug is still required after binding only country
+  dk.item[":slug"]._createLink({});
+
+  // @ts-expect-error 'nope' is not a param of the ':country' node
+  routes[":country"]._bind({ nope: "x" });
+}

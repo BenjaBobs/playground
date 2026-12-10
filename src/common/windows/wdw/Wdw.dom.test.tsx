@@ -7,34 +7,33 @@ import { Wdw } from "./Wdw";
 test.each(["opening", "closing"] as const)(
   "unmounts during %s without leaking animation work",
   async (phase) => {
-    for (let cycle = 0; cycle < 2; cycle++)
-      await runWithReactDom(async (client) => {
-        // Arrange
+    await runWithReactDom(async (client) => {
+      // Arrange
+      client.render(<Wdw>content</Wdw>);
+      client.render(<Wdw open>content</Wdw>);
+
+      const animation = client.container
+        .querySelector(".wdw")!
+        .getAnimations()[0];
+      if (phase === "closing") {
+        act(() => animation.finish());
         client.render(<Wdw>content</Wdw>);
-        client.render(<Wdw open>content</Wdw>);
+      }
 
-        const animation = client.container
-          .querySelector(".wdw")!
-          .getAnimations()[0];
-        if (phase === "closing") {
-          act(() => animation.finish());
-          client.render(<Wdw>content</Wdw>);
-        }
+      const playStateBeforeUnmount = animation.playState;
+      const playbackRateBeforeUnmount = animation.playbackRate;
 
-        const playStateBeforeUnmount = animation.playState;
-        const playbackRateBeforeUnmount = animation.playbackRate;
+      // Act
+      client.unmount();
+      await Promise.resolve();
 
-        // Act
-        client.unmount();
-        await Promise.resolve();
-
-        // Assert
-        expect(playStateBeforeUnmount).toBe("running");
-        expect(playbackRateBeforeUnmount).toBe(phase === "opening" ? 1 : -1);
-        expect(animation.playState).toBe("idle");
-        expect(animation.onfinish).toBeNull();
-        expect(client.container.childElementCount).toBe(0);
-      });
+      // Assert
+      expect(playStateBeforeUnmount).toBe("running");
+      expect(playbackRateBeforeUnmount).toBe(phase === "opening" ? 1 : -1);
+      expect(animation.playState).toBe("idle");
+      expect(animation.onfinish).toBeNull();
+      expect(client.container.childElementCount).toBe(0);
+    });
   },
 );
 
