@@ -23,7 +23,7 @@ bun check
 bun test
 ```
 
-Run `bun fmt` to apply formatting. `bun check` checks application code and tests through the TypeScript project references. Browser declarations use Bun's client HMR types and local CSS/text module declarations without importing the full server/test globals into application code.
+Run `bun fmt` to apply formatting. `bun check` checks application code, tests and tooling through the TypeScript project references. Browser declarations use Bun's client HMR types and local CSS/text module declarations without importing the full server/test globals into application code.
 
 Linting remains disabled: with Bun 1.4.5, `bun lint` reports `Script not found "lint"`. No replacement linter or lint script is installed. Formatting and type checking are not substitutes for linting.
 
@@ -33,6 +33,29 @@ Place test files beside their implementation, using names such as `kana-utils.te
 
 Tests use `bun:test` and run sequentially within each file. Do not enable `test.concurrent` or `--concurrent` for tests sharing React/browser globals. File-level parallelism is not enabled until isolation is verified. Kana logic, service infrastructure, and React context lookup tests run without a DOM. Context tests use the installed `react-dom/server` renderer; they do not verify client effects or establish concurrent DOM isolation. DOM tests use `runWithReactDom` from `src/testing/runWithReactDom.testing.ts`, which supplies React DOM with the test-only `happy-dom` dependency. It creates a window and root per call, awaits the test callback, unmounts in `finally`, awaits `window.happyDOM.close()`, and restores the temporary globals. These tests remain sequential; restoring globals does not make concurrent React rendering safe.
 
+## Browser inspection
+
+Playwright is an optional browser workbench, separate from the Bun test suite. Only its launcher and launcher tests are maintained in Git. Put exploratory scenarios under `tmp/browser/scenarios/`; `tmp/` is already ignored by Git and Bun test discovery. Do not commit individual investigations or screenshot baselines.
+
+```sh
+bun run browser:install --dry-run
+bun run browser:install
+bun run browser:inspect --path /playground/home --width 1440 --height 900
+bun run browser:inspect --scenario tmp/browser/scenarios/check.ts --trace
+```
+
+The launcher sets an absolute `PLAYWRIGHT_BROWSERS_PATH` under `tmp/playwright-browsers` for both installation and inspection. Installation downloads only Chromium and its supporting binaries; it does not install system packages. Browser updates follow the pinned Playwright dependency, so rerun installation after upgrading it.
+
+Inspection starts a Bun HTML development server bound to `127.0.0.1:3000` in the same process tree as Chromium, then opens a fresh browser context. Stop any existing server on that port or choose `--port 3001`; the launcher never reuses or terminates an existing server. It requests Chromium's internal sandbox as well as running within the command's outer sandbox, and does not retry with weaker settings or a host browser.
+
+A scenario must default-export a function receiving `{ page, context, baseURL, outputDir }`, optionally typed with `BrowserScenario` from `scripts/browser.ts`. The page initially shows `--path` (default `/playground/`), with its main region visible. Use Playwright locators for interactions and readiness, throw when an expectation fails, and save intermediate screenshots inside `outputDir`. The default viewport is 1440×900; override it with `--width` and `--height`. Scenarios are trusted local code, not an additional security boundary; their resolved paths, including symlink targets, must remain under `tmp/`.
+
+Each inspection prints a unique directory under `tmp/browser/runs/`. It saves a final `page.png` on success, a best-effort `failure.png` on failure, and `diagnostics.json` with the requested viewport, outcome and browser console/page/request errors. `--trace` also saves `trace.zip`. Console events are recorded for inspection, not automatically treated as assertion failures. The browser and owned server close in `finally`, including when the scenario throws.
+
+Inspect the actual screenshots, rerun the same scenario after a fix, and report the routes, viewports and interactions checked. Keep investigations temporary; promote a regression into maintained tests only when it protects a meaningful gap at the appropriate layer. These artifacts are not secure storage: do not use production credentials or save secrets in scenarios, screenshots or traces.
+
+Sandbox policy still applies. Browser installation needs approved access to the download hosts shown by `--dry-run`; live inspection needs sandbox-local browser/server connectivity, browser OS libraries and support for Chromium's internal sandbox. Do not work around a refusal by changing proxies, running outside the sandbox or silently installing system dependencies. `--dry-run` lists the exact download URLs and installation directories without downloading.
+
 ## Project structure
 
 - `index.html` is Bun's HTML entry; `src/program.tsx` supplies production environments, creates app services and mounts React.
@@ -41,6 +64,7 @@ Tests use `bun:test` and run sequentially within each file. Do not enable `test.
 - `src/japanese/` owns the current Japanese area's routes, content, settings and exercises.
 - `src/common/`, `src/shared/` and `src/utils/` hold reusable components, behavior and utilities rather than feature declarations.
 - `src/testing/` holds shared DOM test infrastructure; feature tests and small fakes stay beside their implementations.
+- `scripts/` holds the browser inspection launcher, not exploratory scenarios.
 
 ### Add an independent area
 
@@ -143,4 +167,4 @@ bun run build
 
 The Pages workflow uses the pinned Bun version and a frozen-lockfile install, then runs `bun fmt --check`, `bun check` and `bun test` before generating version metadata and building. A failed check prevents artifact upload and deployment. Pushes to `main` and manual workflow runs deploy the resulting `dist/`; the local commands above only generate metadata and build files.
 
-The only package scripts are `dev`, `build`, and `version`.
+Package scripts are `dev`, `build`, `version`, `browser:install` and `browser:inspect`. Live browser inspection is opt-in; the Pages workflow tests the launcher without downloading or launching a browser.

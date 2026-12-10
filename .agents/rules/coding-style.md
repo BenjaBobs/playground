@@ -1,5 +1,11 @@
 # Coding style
 
+## Runtime-native APIs
+
+Prefer the selected runtime's native APIs over compatibility-layer equivalents when they cover the required behavior. In Bun tooling, use primitives such as `Bun.file`, `Bun.write`, `Bun.spawn` and `Bun.fileURLToPath`; standard Web APIs are also appropriate.
+
+Keep compatibility APIs where no suitable native equivalent exists. Do not introduce custom parsers, manual path manipulation or external commands merely to eliminate imports.
+
 ## System and content separation
 
 Keep reusable mechanisms separate from the concrete declarations and content that use them. Group implementation in a subdirectory named for its context, without prescribing a fixed folder name. Keep feature-specific declarations with their feature and compose them at the application boundary.

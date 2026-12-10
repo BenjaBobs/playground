@@ -10,7 +10,9 @@
   "scripts": {
     "dev": "bun ./index.html",
     "build": "bun check && rm -rf dist && bun build ./index.html --outdir dist --public-path /playground/ --production && cp dist/index.html dist/404.html",
-    "version": "git log -n 1 --pretty=\"format:%H %aD\" > src/version.txt"
+    "version": "git log -n 1 --pretty=\"format:%H %aD\" > src/version.txt",
+    "browser:install": "bun scripts/browser.ts install",
+    "browser:inspect": "bun scripts/browser.ts inspect"
   },
   "dependencies": {
     "marked": "^14.0.0",
@@ -21,6 +23,7 @@
     "@types/bun": "1.4.5",
     "@types/react": "18.3.4",
     "@types/react-dom": "18.3.0",
-    "happy-dom": "21.0.4"
+    "happy-dom": "21.0.4",
+    "playwright": "1.65.2"
   }
 }
