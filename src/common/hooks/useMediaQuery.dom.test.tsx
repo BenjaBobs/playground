@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { act, StrictMode } from "react";
+import { StrictMode } from "react";
 import { createWindowFake } from "@src/app/environment/WindowLike.testing";
 import { ServiceRegistry } from "@src/app/services/ServiceRegistry";
 import { ServiceProvider } from "@src/app/services/ServiceProvider";
@@ -50,7 +50,7 @@ test("behavior shares the viewport pool while presentation needs no React commit
         );
         const initialPresentationRenders = presentationRenders;
         const initialBehaviorRenders = behaviorRenders;
-        act(() => browser.resizeTo(750));
+        await client.update(() => browser.resizeTo(750));
 
         // Assert
         expect(browser.getListenerCount()).toBe(2);
@@ -58,7 +58,7 @@ test("behavior shares the viewport pool while presentation needs no React commit
         expect(client.getText()).toBe("smallsmall");
 
         // Act
-        act(() => browser.resizeTo(1024));
+        await client.update(() => browser.resizeTo(1024));
 
         // Assert
         expect(client.getText()).toBe("mediummedium");

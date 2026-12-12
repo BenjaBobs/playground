@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { act, createRef } from "react";
+import { createRef } from "react";
 import { withTestClient } from "@src/testing/runWithReactDom.testing";
 import { Flex } from "../flex/flex";
 import { Grid, GridItem } from "../grid/Grid";
@@ -51,11 +51,7 @@ test(
         </Stack>
       </Flex>,
     );
-    act(() =>
-      flexRef.current!.dispatchEvent(
-        new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-      ),
-    );
+    await client.keyboard({ css: "#outer" }, "Enter");
 
     // Assert
     expect(keyPresses).toBe(1);

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { act, StrictMode } from "react";
+import { StrictMode } from "react";
 import { MediaQueries } from "../responsive/MediaQueries";
 import { createWindowFake } from "@src/app/environment/WindowLike.testing";
 import { ServiceRegistry } from "@src/app/services/ServiceRegistry";
@@ -48,15 +48,15 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
       expect(secondBrowser.getListenerCount()).toBe(2);
 
       // Act
-      act(() => firstBrowser.resizeTo(1024));
+      await client.update(() => firstBrowser.resizeTo(1024));
 
       // Assert
       expect(client.getText()).toBe("lglg");
 
       // Act
-      act(() => secondBrowser.resizeTo(768));
+      await client.update(() => secondBrowser.resizeTo(768));
       await render(false);
-      act(() => firstBrowser.resizeTo(600));
+      await client.update(() => firstBrowser.resizeTo(600));
 
       // Assert
       expect(client.getText()).toBe("md");

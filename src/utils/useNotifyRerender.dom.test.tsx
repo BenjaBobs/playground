@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
-import { act, StrictMode, useLayoutEffect } from "react";
+import { StrictMode, useLayoutEffect } from "react";
 import { withTestClient } from "../testing/runWithReactDom.testing";
 import { NotifyingClass, type NotificationSelector } from "./NotifyingClass";
 import { useNotifyRerender } from "./useNotifyRerender";
@@ -25,7 +25,7 @@ test(
     );
 
     // Act
-    act(() => {
+    await client.update(() => {
       first.value = 1;
       first.publish();
     });
@@ -39,7 +39,7 @@ test(
 
     // Act
     await client.unmount();
-    act(() => {
+    await client.update(() => {
       first.publish();
       second.publish();
     });
@@ -70,7 +70,7 @@ test(
     );
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.other++;
       state.publish();
     });
@@ -79,7 +79,7 @@ test(
     expect(renderCount).toBe(1);
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.values[1] = -0;
       state.publish();
     });
@@ -88,7 +88,7 @@ test(
     expect(renderCount).toBe(2);
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.values.pop();
       state.publish();
     });
@@ -97,7 +97,7 @@ test(
     expect(renderCount).toBe(3);
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.values.pop();
       state.publish();
     });
@@ -106,7 +106,7 @@ test(
     expect(renderCount).toBe(4);
 
     // Act
-    act(() => state.publish());
+    await client.update(() => state.publish());
 
     // Assert
     expect(renderCount).toBe(4);
@@ -154,7 +154,7 @@ test(
 
     // Act
     const renderCountBeforePublication = renderCount;
-    act(() => {
+    await client.update(() => {
       first.value = 3;
       first.publish();
     });
@@ -164,7 +164,7 @@ test(
     expect(renderCount).toBe(renderCountBeforePublication);
 
     // Act
-    act(() => {
+    await client.update(() => {
       second.value = 4;
       second.publish();
     });
@@ -203,7 +203,7 @@ test(
 
     // Act
     const renderCountBeforePublication = renderCount;
-    act(() => {
+    await client.update(() => {
       state.value++;
       state.publish();
     });
@@ -213,7 +213,7 @@ test(
     expect(client.getText()).toBe("2");
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.other++;
       state.publish();
     });
@@ -248,7 +248,7 @@ test(
     );
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.value = 1;
       state.publish();
     });
@@ -258,7 +258,7 @@ test(
     expect(client.getText()).toBe("10");
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.other = 2;
       state.publish();
     });
@@ -288,7 +288,7 @@ test(
     );
 
     // Act
-    act(() => state.publish());
+    await client.update(() => state.publish());
 
     // Assert
     expect(renderCount).toBe(1);
@@ -296,7 +296,7 @@ test(
     // Act
     await client.render(<ReadState state={state} onRender={recordRender} />);
     const renderCountBeforeWholePublication = renderCount;
-    act(() => state.publish());
+    await client.update(() => state.publish());
 
     // Assert
     expect(renderCount).toBe(renderCountBeforeWholePublication + 1);
@@ -310,7 +310,7 @@ test(
       />,
     );
     const renderCountBeforeSelectedPublication = renderCount;
-    act(() => state.publish());
+    await client.update(() => state.publish());
 
     // Assert
     expect(renderCount).toBe(renderCountBeforeSelectedPublication);
@@ -420,7 +420,7 @@ test(
     expect(subscriptionCounts.activeCount).toBe(1);
 
     // Act
-    act(() => {
+    await client.update(() => {
       state.value = 1;
       state.publish();
     });

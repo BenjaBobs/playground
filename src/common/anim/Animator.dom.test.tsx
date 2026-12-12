@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { act, StrictMode } from "react";
+import { StrictMode } from "react";
 import { RuntimeEnvironment } from "@src/app/environment/RuntimeEnvironment";
 import { createRuntimeFake } from "@src/app/environment/RuntimeEnvironment.testing";
 import { ServiceRegistry } from "@src/app/services/ServiceRegistry";
@@ -59,14 +59,13 @@ test("animation setup, clocks and cleanup are scoped across Strict Mode and remo
         );
       }
 
+      const firstScope = client.within({ css: '[data-scope="first"]' });
+      const secondScope = client.within({ css: '[data-scope="second"]' });
+      const playback = { role: "button" };
+      const progress = { role: "slider" };
+
       // Act
       await render(true);
-      const firstScope = client.container.querySelector(
-        '[data-scope="first"]',
-      )!;
-      const secondScope = client.container.querySelector(
-        '[data-scope="second"]',
-      )!;
 
       // Assert: refs are ready without polling; Strict Mode re-creates owned animations.
       expect(animations).toHaveLength(4);
@@ -77,60 +76,57 @@ test("animation setup, clocks and cleanup are scoped across Strict Mode and remo
       expect(secondRuntime.pendingTimerCount).toBe(0);
 
       // Act
-      act(() => firstScope.querySelector("button")!.click());
-      act(() => secondScope.querySelector("button")!.click());
-      act(() => firstRuntime.advanceBy(10));
+      await firstScope.click(playback);
+      await secondScope.click(playback);
+      await client.update(() => firstRuntime.advanceBy(10));
 
       // Assert
       expect(firstRuntime.pendingTimerCount).toBe(1);
       expect(secondRuntime.pendingTimerCount).toBe(1);
-      expect(firstScope.querySelector("input")!.value).toBe("0.01");
-      expect(secondScope.querySelector("input")!.value).toBe("0");
+      expect(firstScope.getValue(progress)).toBe("0.01");
+      expect(secondScope.getValue(progress)).toBe("0");
 
       // Act
-      act(() => firstScope.querySelector("button")!.click());
-      act(() => firstRuntime.advanceBy(1000));
+      await firstScope.click(playback);
+      await client.update(() => firstRuntime.advanceBy(1000));
 
       // Assert
       expect(firstRuntime.pendingTimerCount).toBe(0);
-      expect(firstScope.querySelector("input")!.value).toBe("0.01");
+      expect(firstScope.getValue(progress)).toBe("0.01");
       expect(secondRuntime.pendingTimerCount).toBe(1);
       expect(
-        firstScope.querySelector(".anim")!.getAnimations()[0].playState,
+        firstScope.getElement({ css: ".anim" }).getAnimations()[0].playState,
       ).toBe("paused");
       expect(
-        secondScope.querySelector(".anim")!.getAnimations()[0].playState,
+        secondScope.getElement({ css: ".anim" }).getAnimations()[0].playState,
       ).toBe("running");
 
       // Act
-      act(() => firstScope.querySelector("button")!.click());
+      await firstScope.click(playback);
       await render(false);
-      act(() => secondRuntime.advanceBy(10));
+      await client.update(() => secondRuntime.advanceBy(10));
 
       // Assert
       expect(firstRuntime.pendingTimerCount).toBe(0);
       expect(secondRuntime.pendingTimerCount).toBe(1);
-      expect(secondScope.querySelector("input")!.value).toBe("0.01");
+      expect(secondScope.getValue(progress)).toBe("0.01");
 
       // Act
-      act(() => secondRuntime.advanceBy(990));
+      await client.update(() => secondRuntime.advanceBy(990));
 
       // Assert
-      expect(secondScope.querySelector("input")!.value).toBe("1");
+      expect(secondScope.getValue(progress)).toBe("1");
       expect(secondRuntime.pendingTimerCount).toBe(0);
-      expect(secondScope.querySelector("button")!.textContent).toBe("Play");
+      expect(secondScope.getText(playback)).toBe("Play");
 
       // Act
       await render(true);
-      const remountedScope = client.container.querySelector(
-        '[data-scope="first"]',
-      )!;
 
       // Assert
-      expect(remountedScope.querySelector("input")!.value).toBe("0");
+      expect(firstScope.getValue(progress)).toBe("0");
 
       // Act
-      act(() => remountedScope.querySelector("button")!.click());
+      await firstScope.click(playback);
       await client.unmount();
       await Promise.resolve();
 
