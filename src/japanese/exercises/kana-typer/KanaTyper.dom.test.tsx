@@ -11,7 +11,7 @@ import type { TestScope } from "@src/testing/TestClient.testing";
 import { KanaTyperGame } from "./KanaTyperGame";
 import { KanaTyper } from "./KanaTyper";
 
-const typingInput = { css: "#kana-typer-input" };
+const typingInput = { role: "textbox", name: "Kana answer" };
 
 test(
   "cached route content and settings update only their own app and retain learning across visits",
@@ -72,13 +72,14 @@ test(
         { kind: "read", key: "kanaTyper" },
       ]);
 
-      // Act: exercise each existing numeric control through its React change event.
-      await firstApp.within("Time in seconds").fill({ role: "textbox" }, "2");
-      await firstApp
-        .within("Hint delay in seconds")
-        .fill({ role: "textbox" }, "0.3");
-      await firstApp.within("Correct decrease").fill({ role: "textbox" }, "2");
-      await firstApp.within("Wrong increase").fill({ role: "textbox" }, "7");
+      // Act
+      await firstApp.fill({ role: "textbox", name: "Time in seconds" }, "2");
+      await firstApp.fill(
+        { role: "textbox", name: "Hint delay in seconds" },
+        "0.3",
+      );
+      await firstApp.fill({ role: "textbox", name: "Correct decrease" }, "2");
+      await firstApp.fill({ role: "textbox", name: "Wrong increase" }, "7");
 
       // Assert
       expect(firstGame.settings.timeLimitMs).toBe(2000);

@@ -1,5 +1,5 @@
 import { ContentBox } from "@src/common/context-box/ContextBox";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { Dropdown } from "@src/common/windows/dropdown/Dropdown";
 import { CheckBox } from "@src/common/input/checkbox/CheckBox";
 import { Flex } from "@src/common/flex/flex";
@@ -94,7 +94,7 @@ export function KanaTyper() {
       <br />
       <input
         ref={inputRef}
-        id="kana-typer-input"
+        aria-label="Kana answer"
         disabled={round.finished}
         value={round.currentInput}
         onKeyDown={(evt) => {
@@ -143,6 +143,10 @@ function KanaTyperSettings() {
   useNotifyRerender(game);
 
   const settings = game.settings;
+  const timeLimitId = useId();
+  const hintDelayId = useId();
+  const correctDecreaseId = useId();
+  const wrongIncreaseId = useId();
 
   return (
     <Flex
@@ -163,8 +167,9 @@ function KanaTyperSettings() {
       </CheckBox>
       <h3>Selected Kana</h3>
       <Flex align="center" textAlign="center">
-        Time in seconds{" "}
+        <label htmlFor={timeLimitId}>Time in seconds</label>
         <input
+          id={timeLimitId}
           value={settings.timeLimitMs / 1000}
           onChange={(evt) => {
             game.updateSettings({
@@ -174,8 +179,9 @@ function KanaTyperSettings() {
         />
       </Flex>
       <Flex align="center" textAlign="center">
-        Hint delay in seconds{" "}
+        <label htmlFor={hintDelayId}>Hint delay in seconds</label>
         <input
+          id={hintDelayId}
           value={settings.hintDelayMs / 1000}
           onChange={(evt) => {
             game.updateSettings({
@@ -222,8 +228,9 @@ function KanaTyperSettings() {
       </Flex>
       <h3>Kana likelyhood</h3>
       <Flex align="center" textAlign="center">
-        Correct decrease
+        <label htmlFor={correctDecreaseId}>Correct decrease</label>
         <input
+          id={correctDecreaseId}
           value={settings.kanaLikelyhoodCorrectDecrease}
           onChange={(evt) => {
             game.updateSettings({
@@ -235,8 +242,9 @@ function KanaTyperSettings() {
         />
       </Flex>
       <Flex align="center" textAlign="center">
-        Wrong increase
+        <label htmlFor={wrongIncreaseId}>Wrong increase</label>
         <input
+          id={wrongIncreaseId}
           value={settings.kanaLikelyhoodWrongIncrease}
           onChange={(evt) => {
             game.updateSettings({
