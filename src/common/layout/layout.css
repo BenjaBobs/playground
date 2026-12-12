@@ -1,0 +1,392 @@
+.layout-gap {
+  --layout-gap: normal;
+  --layout-gap-md: var(--layout-gap);
+  --layout-gap-lg: var(--layout-gap-md);
+  gap: var(--layout-gap);
+
+  :where(body.layout-md) & {
+    gap: var(--layout-gap-md);
+  }
+  :where(body.layout-lg) & {
+    gap: var(--layout-gap-lg);
+  }
+}
+
+.layout-padding {
+  --layout-padding: 0;
+  --layout-padding-md: var(--layout-padding);
+  --layout-padding-lg: var(--layout-padding-md);
+  padding: var(--layout-padding);
+
+  :where(body.layout-md) & {
+    padding: var(--layout-padding-md);
+  }
+  :where(body.layout-lg) & {
+    padding: var(--layout-padding-lg);
+  }
+}
+
+.layout-margin {
+  --layout-margin: 0;
+  --layout-margin-md: var(--layout-margin);
+  --layout-margin-lg: var(--layout-margin-md);
+  margin: var(--layout-margin);
+
+  :where(body.layout-md) & {
+    margin: var(--layout-margin-md);
+  }
+  :where(body.layout-lg) & {
+    margin: var(--layout-margin-lg);
+  }
+}
+
+.layout-width {
+  --layout-width: auto;
+  --layout-width-md: var(--layout-width);
+  --layout-width-lg: var(--layout-width-md);
+  width: var(--layout-width);
+
+  :where(body.layout-md) & {
+    width: var(--layout-width-md);
+  }
+  :where(body.layout-lg) & {
+    width: var(--layout-width-lg);
+  }
+}
+
+.layout-height {
+  --layout-height: auto;
+  --layout-height-md: var(--layout-height);
+  --layout-height-lg: var(--layout-height-md);
+  height: var(--layout-height);
+
+  :where(body.layout-md) & {
+    height: var(--layout-height-md);
+  }
+  :where(body.layout-lg) & {
+    height: var(--layout-height-lg);
+  }
+}
+
+.layout-min-width {
+  --layout-min-width: auto;
+  --layout-min-width-md: var(--layout-min-width);
+  --layout-min-width-lg: var(--layout-min-width-md);
+  min-width: var(--layout-min-width);
+
+  :where(body.layout-md) & {
+    min-width: var(--layout-min-width-md);
+  }
+  :where(body.layout-lg) & {
+    min-width: var(--layout-min-width-lg);
+  }
+}
+
+.layout-min-height {
+  --layout-min-height: auto;
+  --layout-min-height-md: var(--layout-min-height);
+  --layout-min-height-lg: var(--layout-min-height-md);
+  min-height: var(--layout-min-height);
+
+  :where(body.layout-md) & {
+    min-height: var(--layout-min-height-md);
+  }
+  :where(body.layout-lg) & {
+    min-height: var(--layout-min-height-lg);
+  }
+}
+
+.layout-max-width {
+  --layout-max-width: none;
+  --layout-max-width-md: var(--layout-max-width);
+  --layout-max-width-lg: var(--layout-max-width-md);
+  max-width: var(--layout-max-width);
+
+  :where(body.layout-md) & {
+    max-width: var(--layout-max-width-md);
+  }
+  :where(body.layout-lg) & {
+    max-width: var(--layout-max-width-lg);
+  }
+}
+
+.layout-max-height {
+  --layout-max-height: none;
+  --layout-max-height-md: var(--layout-max-height);
+  --layout-max-height-lg: var(--layout-max-height-md);
+  max-height: var(--layout-max-height);
+
+  :where(body.layout-md) & {
+    max-height: var(--layout-max-height-md);
+  }
+  :where(body.layout-lg) & {
+    max-height: var(--layout-max-height-lg);
+  }
+}
+
+.layout-color {
+  --layout-color: currentColor;
+  --layout-color-md: var(--layout-color);
+  --layout-color-lg: var(--layout-color-md);
+  color: var(--layout-color);
+
+  :where(body.layout-md) & {
+    color: var(--layout-color-md);
+  }
+  :where(body.layout-lg) & {
+    color: var(--layout-color-lg);
+  }
+}
+
+.layout-text-align {
+  /* An unset slot inherits computed text alignment, not an ancestor's variable. */
+  --layout-text-align: initial;
+  --layout-text-align-md: var(--layout-text-align);
+  --layout-text-align-lg: var(--layout-text-align-md);
+  text-align: var(--layout-text-align);
+
+  :where(body.layout-md) & {
+    text-align: var(--layout-text-align-md);
+  }
+  :where(body.layout-lg) & {
+    text-align: var(--layout-text-align-lg);
+  }
+}
+
+.layout-background {
+  --layout-background: transparent;
+  --layout-background-md: var(--layout-background);
+  --layout-background-lg: var(--layout-background-md);
+  background: var(--layout-background);
+
+  :where(body.layout-md) & {
+    background: var(--layout-background-md);
+  }
+  :where(body.layout-lg) & {
+    background: var(--layout-background-lg);
+  }
+}
+
+.layout-border {
+  --layout-border: none;
+  --layout-border-md: var(--layout-border);
+  --layout-border-lg: var(--layout-border-md);
+  border: var(--layout-border);
+
+  :where(body.layout-md) & {
+    border: var(--layout-border-md);
+  }
+  :where(body.layout-lg) & {
+    border: var(--layout-border-lg);
+  }
+}
+
+.layout-border-radius {
+  --layout-border-radius: 0;
+  --layout-border-radius-md: var(--layout-border-radius);
+  --layout-border-radius-lg: var(--layout-border-radius-md);
+  border-radius: var(--layout-border-radius);
+
+  :where(body.layout-md) & {
+    border-radius: var(--layout-border-radius-md);
+  }
+  :where(body.layout-lg) & {
+    border-radius: var(--layout-border-radius-lg);
+  }
+}
+
+.layout-overflow {
+  --layout-overflow: visible;
+  --layout-overflow-md: var(--layout-overflow);
+  --layout-overflow-lg: var(--layout-overflow-md);
+  overflow: var(--layout-overflow);
+
+  :where(body.layout-md) & {
+    overflow: var(--layout-overflow-md);
+  }
+  :where(body.layout-lg) & {
+    overflow: var(--layout-overflow-lg);
+  }
+}
+
+.layout-opacity {
+  --layout-opacity: 1;
+  --layout-opacity-md: var(--layout-opacity);
+  --layout-opacity-lg: var(--layout-opacity-md);
+  opacity: var(--layout-opacity);
+
+  :where(body.layout-md) & {
+    opacity: var(--layout-opacity-md);
+  }
+  :where(body.layout-lg) & {
+    opacity: var(--layout-opacity-lg);
+  }
+}
+
+.layout-flex-grow {
+  --layout-flex-grow: 0;
+  --layout-flex-grow-md: var(--layout-flex-grow);
+  --layout-flex-grow-lg: var(--layout-flex-grow-md);
+  flex-grow: var(--layout-flex-grow);
+
+  :where(body.layout-md) & {
+    flex-grow: var(--layout-flex-grow-md);
+  }
+  :where(body.layout-lg) & {
+    flex-grow: var(--layout-flex-grow-lg);
+  }
+}
+
+.layout-flex-shrink {
+  --layout-flex-shrink: 1;
+  --layout-flex-shrink-md: var(--layout-flex-shrink);
+  --layout-flex-shrink-lg: var(--layout-flex-shrink-md);
+  flex-shrink: var(--layout-flex-shrink);
+
+  :where(body.layout-md) & {
+    flex-shrink: var(--layout-flex-shrink-md);
+  }
+  :where(body.layout-lg) & {
+    flex-shrink: var(--layout-flex-shrink-lg);
+  }
+}
+
+.layout-flex-basis {
+  --layout-flex-basis: auto;
+  --layout-flex-basis-md: var(--layout-flex-basis);
+  --layout-flex-basis-lg: var(--layout-flex-basis-md);
+  flex-basis: var(--layout-flex-basis);
+
+  :where(body.layout-md) & {
+    flex-basis: var(--layout-flex-basis-md);
+  }
+  :where(body.layout-lg) & {
+    flex-basis: var(--layout-flex-basis-lg);
+  }
+}
+
+.layout-align-self {
+  --layout-align-self: auto;
+  --layout-align-self-md: var(--layout-align-self);
+  --layout-align-self-lg: var(--layout-align-self-md);
+  align-self: var(--layout-align-self);
+
+  :where(body.layout-md) & {
+    align-self: var(--layout-align-self-md);
+  }
+  :where(body.layout-lg) & {
+    align-self: var(--layout-align-self-lg);
+  }
+}
+
+.layout-justify-self {
+  --layout-justify-self: auto;
+  --layout-justify-self-md: var(--layout-justify-self);
+  --layout-justify-self-lg: var(--layout-justify-self-md);
+  justify-self: var(--layout-justify-self);
+
+  :where(body.layout-md) & {
+    justify-self: var(--layout-justify-self-md);
+  }
+  :where(body.layout-lg) & {
+    justify-self: var(--layout-justify-self-lg);
+  }
+}
+
+.layout-order {
+  --layout-order: 0;
+  --layout-order-md: var(--layout-order);
+  --layout-order-lg: var(--layout-order-md);
+  order: var(--layout-order);
+
+  :where(body.layout-md) & {
+    order: var(--layout-order-md);
+  }
+  :where(body.layout-lg) & {
+    order: var(--layout-order-lg);
+  }
+}
+
+.layout-grid-column {
+  --layout-grid-column: auto;
+  --layout-grid-column-md: var(--layout-grid-column);
+  --layout-grid-column-lg: var(--layout-grid-column-md);
+  grid-column: var(--layout-grid-column);
+
+  :where(body.layout-md) & {
+    grid-column: var(--layout-grid-column-md);
+  }
+  :where(body.layout-lg) & {
+    grid-column: var(--layout-grid-column-lg);
+  }
+}
+
+.layout-grid-row {
+  --layout-grid-row: auto;
+  --layout-grid-row-md: var(--layout-grid-row);
+  --layout-grid-row-lg: var(--layout-grid-row-md);
+  grid-row: var(--layout-grid-row);
+
+  :where(body.layout-md) & {
+    grid-row: var(--layout-grid-row-md);
+  }
+  :where(body.layout-lg) & {
+    grid-row: var(--layout-grid-row-lg);
+  }
+}
+
+.layout-align-items {
+  --layout-align-items: normal;
+  --layout-align-items-md: var(--layout-align-items);
+  --layout-align-items-lg: var(--layout-align-items-md);
+  align-items: var(--layout-align-items);
+
+  :where(body.layout-md) & {
+    align-items: var(--layout-align-items-md);
+  }
+  :where(body.layout-lg) & {
+    align-items: var(--layout-align-items-lg);
+  }
+}
+
+.layout-align-content {
+  --layout-align-content: normal;
+  --layout-align-content-md: var(--layout-align-content);
+  --layout-align-content-lg: var(--layout-align-content-md);
+  align-content: var(--layout-align-content);
+
+  :where(body.layout-md) & {
+    align-content: var(--layout-align-content-md);
+  }
+  :where(body.layout-lg) & {
+    align-content: var(--layout-align-content-lg);
+  }
+}
+
+.layout-justify-content {
+  --layout-justify-content: normal;
+  --layout-justify-content-md: var(--layout-justify-content);
+  --layout-justify-content-lg: var(--layout-justify-content-md);
+  justify-content: var(--layout-justify-content);
+
+  :where(body.layout-md) & {
+    justify-content: var(--layout-justify-content-md);
+  }
+  :where(body.layout-lg) & {
+    justify-content: var(--layout-justify-content-lg);
+  }
+}
+
+.layout-justify-items {
+  --layout-justify-items: normal;
+  --layout-justify-items-md: var(--layout-justify-items);
+  --layout-justify-items-lg: var(--layout-justify-items-md);
+  justify-items: var(--layout-justify-items);
+
+  :where(body.layout-md) & {
+    justify-items: var(--layout-justify-items-md);
+  }
+  :where(body.layout-lg) & {
+    justify-items: var(--layout-justify-items-lg);
+  }
+}

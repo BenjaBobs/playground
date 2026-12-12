@@ -1,6 +1,6 @@
 import { ContentBox } from "@src/common/context-box/ContextBox";
 import { Flex } from "@src/common/flex/flex";
-import { useDevice } from "@src/common/hooks/useDeviceSize";
+import { useLayout } from "@src/common/hooks/useLayout";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
 import { JapaneseSettings } from "@src/japanese/japanese-settings";
@@ -17,7 +17,7 @@ export function VerbsOverview() {
   const settings = useService(JapaneseSettings);
   useNotifyRerender(settings);
 
-  const device = useDevice();
+  const isCompact = useLayout() === "base";
 
   return (
     <ContentBox>
@@ -88,7 +88,7 @@ export function VerbsOverview() {
         cellStyle={({ columnIdx }) => {
           return {
             borderLeft:
-              device !== "mobile" && columnIdx !== 0
+              !isCompact && columnIdx !== 0
                 ? "1px solid rgba(0,0,0, 0.1)"
                 : "none",
             borderBottom: "1px solid rgba(0,0,0, 0.1)",
@@ -97,9 +97,9 @@ export function VerbsOverview() {
         columns={[
           {
             name: "Form",
-            width: device === "mobile" ? "20vw" : undefined,
+            width: isCompact ? "20vw" : undefined,
             render: (row) => (
-              <Flex down gap={8}>
+              <Flex direction="column" gap={8}>
                 <b>{row.name}</b>
                 <i>{row.description}</i>
               </Flex>
@@ -111,9 +111,14 @@ export function VerbsOverview() {
                 Ichidan (一段, Ru-verb)
               </span>
             ),
-            width: device === "mobile" ? 1 : undefined,
+            width: isCompact ? 1 : undefined,
             render: (row) => (
-              <Flex down center color={VerbColors.ichidan}>
+              <Flex
+                direction="column"
+                align="center"
+                justify="center"
+                color={VerbColors.ichidan}
+              >
                 {settings.casual && settings.japanese && (
                   <Md text={row.ichidanExample} />
                 )}
@@ -122,8 +127,9 @@ export function VerbsOverview() {
                 )}
                 {settings.keigo && row.ichidanKeigoExample && (
                   <Flex
-                    down
-                    center
+                    direction="column"
+                    align="center"
+                    justify="center"
                     style={{ fontStyle: "italic", opacity: 0.8 }}
                   >
                     {settings.japanese && <Md text={row.ichidanKeigoExample} />}
@@ -141,9 +147,9 @@ export function VerbsOverview() {
                 Godan (五段, U-verb)
               </span>
             ),
-            width: device === "mobile" ? 1 : undefined,
+            width: isCompact ? 1 : undefined,
             render: (row) => (
-              <Flex down color={VerbColors.godan}>
+              <Flex direction="column" color={VerbColors.godan}>
                 {settings.casual && settings.japanese && (
                   <Md text={row.godanExample} />
                 )}
@@ -152,8 +158,9 @@ export function VerbsOverview() {
                 )}
                 {settings.keigo && row.godanKeigoExample && (
                   <Flex
-                    down
-                    center
+                    direction="column"
+                    align="center"
+                    justify="center"
                     style={{ fontStyle: "italic", opacity: 0.8 }}
                   >
                     {settings.japanese && <Md text={row.godanKeigoExample} />}
@@ -169,10 +176,10 @@ export function VerbsOverview() {
             name: (
               <span style={{ color: VerbColors.irregular }}>Irregular</span>
             ),
-            width: device === "mobile" ? 1 : undefined,
+            width: isCompact ? 1 : undefined,
             render: (row) => (
-              <Flex down color={VerbColors.irregular} gap={8}>
-                <Flex down center>
+              <Flex direction="column" color={VerbColors.irregular} gap={8}>
+                <Flex direction="column" align="center" justify="center">
                   {settings.casual && settings.japanese && (
                     <Md text={row.irregularSuru} />
                   )}
@@ -186,7 +193,12 @@ export function VerbsOverview() {
                     <Md text={row.irregularKeigoSuruRomaji} />
                   )}
                 </Flex>
-                <Flex down center style={{ fontStyle: "italic", opacity: 0.8 }}>
+                <Flex
+                  direction="column"
+                  align="center"
+                  justify="center"
+                  style={{ fontStyle: "italic", opacity: 0.8 }}
+                >
                   {settings.casual && settings.japanese && (
                     <Md text={row.irregularKuru} />
                   )}

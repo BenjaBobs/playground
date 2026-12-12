@@ -28,3 +28,4 @@ The production output is written to `dist/` for deployment under `/playground/`.
 
 - [Development](docs/development.md): tooling, tests, browser inspection and deployment.
 - [Architecture](docs/architecture.md): project structure, services, notifications and routing.
+- [Layout primitives](docs/layout-primitives.md): JSX styling, responsive values and lifecycle.

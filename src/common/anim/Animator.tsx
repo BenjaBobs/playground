@@ -24,7 +24,14 @@ export function Animator(props: PropsWithChildren<{ duration?: number }>) {
 
   return (
     <animContext.Provider value={animationState.current}>
-      <Flex down slim itemsPlacement="center" className="animator">
+      <Flex
+        direction="column"
+        width="fit-content"
+        height="fit-content"
+        align="center"
+        textAlign="center"
+        className="animator"
+      >
         {props.children}
         <AnimationControls />
       </Flex>
@@ -144,7 +151,7 @@ function AnimationControls() {
   }
 
   return (
-    <Flex right>
+    <Flex direction="row">
       <button style={{ width: 60 }} onClick={onPlayButtonClicked}>
         {play ? "Pause" : "Play"}
       </button>

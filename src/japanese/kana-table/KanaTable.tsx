@@ -154,22 +154,22 @@ function KanaCell(props: {
       className={`kana cell row-${props.rowIndex} col-${vowel} elevate`}
     >
       <div className={`kana-row base-row kana-${props.kana.romaji}`}>
-        <Flex down className="hiragana">
+        <Flex direction="column" className="hiragana">
           {props.kana.hiragana}{" "}
           <span className="romaji">({props.kana.romaji})</span>
         </Flex>
-        <Flex down className="katakana">
+        <Flex direction="column" className="katakana">
           {props.kana.katakana}{" "}
           <span className="romaji">({props.kana.romaji})</span>
         </Flex>
       </div>
       {props.kana.dakuten && (
         <div className={`kana-row dakuten-row kana-${props.kana.dakuten}`}>
-          <Flex down className="hiragana">
+          <Flex direction="column" className="hiragana">
             {props.kana.hiragana + "゙"}{" "}
             <span className="romaji">({props.kana.dakuten})</span>
           </Flex>
-          <Flex down className="katakana">
+          <Flex direction="column" className="katakana">
             {props.kana.katakana + "゙"}{" "}
             <span className="romaji">({props.kana.dakuten})</span>
           </Flex>
@@ -179,11 +179,11 @@ function KanaCell(props: {
         <div
           className={`kana-row handakuten-row kana-${props.kana.handakuten}`}
         >
-          <Flex down className="hiragana">
+          <Flex direction="column" className="hiragana">
             {props.kana.hiragana + "゚"}{" "}
             <span className="romaji">({props.kana.handakuten})</span>
           </Flex>
-          <Flex down className="katakana">
+          <Flex direction="column" className="katakana">
             {props.kana.katakana + "゚"}{" "}
             <span className="romaji">({props.kana.handakuten})</span>
           </Flex>

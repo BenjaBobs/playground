@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import { act, StrictMode, type ReactNode } from "react";
-import { Simulate } from "react-dom/test-utils";
 import { createAppServices } from "../../../app/createAppServices";
 import { createRuntimeFake } from "../../../app/environment/RuntimeEnvironment.testing";
 import { createWindowFake } from "../../../app/environment/WindowLike.testing";
@@ -289,8 +288,12 @@ function changeNumber(scope: Element, label: string, value: string): void {
   expect(input).toBeDefined();
 
   act(() => {
-    input!.value = value;
-    Simulate.change(input!);
+    const setValue = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype,
+      "value",
+    )!.set!;
+    setValue.call(input, value);
+    input!.dispatchEvent(new window.Event("input", { bubbles: true }));
   });
 }
 

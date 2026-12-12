@@ -1,0 +1,31 @@
+.grid {
+  display: grid;
+}
+
+.layout-grid-template-columns {
+  --layout-grid-template-columns: none;
+  --layout-grid-template-columns-md: var(--layout-grid-template-columns);
+  --layout-grid-template-columns-lg: var(--layout-grid-template-columns-md);
+  grid-template-columns: var(--layout-grid-template-columns);
+
+  :where(body.layout-md) & {
+    grid-template-columns: var(--layout-grid-template-columns-md);
+  }
+  :where(body.layout-lg) & {
+    grid-template-columns: var(--layout-grid-template-columns-lg);
+  }
+}
+
+.layout-grid-template-rows {
+  --layout-grid-template-rows: none;
+  --layout-grid-template-rows-md: var(--layout-grid-template-rows);
+  --layout-grid-template-rows-lg: var(--layout-grid-template-rows-md);
+  grid-template-rows: var(--layout-grid-template-rows);
+
+  :where(body.layout-md) & {
+    grid-template-rows: var(--layout-grid-template-rows-md);
+  }
+  :where(body.layout-lg) & {
+    grid-template-rows: var(--layout-grid-template-rows-lg);
+  }
+}

@@ -1,6 +1,6 @@
 import { Window } from "happy-dom";
 import { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
 
 export type ReactDomTestClient = {
   readonly container: HTMLDivElement;
@@ -37,6 +37,9 @@ export async function runWithReactDom(
     for (const [key, value] of Object.entries(globals))
       Object.defineProperty(globalThis, key, { configurable: true, value });
 
+    // React DOM probes event support during module initialization. Load it only
+    // after a DOM exists so native input/change events follow the browser path.
+    const { createRoot } = await import("react-dom/client");
     const clientRoot = createRoot(container);
     root = clientRoot;
     await run({

@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { act, StrictMode } from "react";
-import { BrowserEnvironment } from "@src/app/environment/BrowserEnvironment";
+import { MediaQueries } from "../responsive/MediaQueries";
 import { createWindowFake } from "@src/app/environment/WindowLike.testing";
 import { ServiceRegistry } from "@src/app/services/ServiceRegistry";
 import { ServiceProvider } from "@src/app/services/ServiceProvider";
 import { runWithReactDom } from "@src/testing/runWithReactDom.testing";
-import { useDevice } from "./useDeviceSize";
+import { useLayout } from "./useLayout";
 
 test("viewport subscriptions stay scoped through resize, unmount and Strict Mode remount", async () => {
   // Arrange
@@ -14,12 +14,12 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
   firstBrowser.resizeTo(720);
   secondBrowser.resizeTo(1400);
   const first = new ServiceRegistry().register(
-    BrowserEnvironment,
-    new BrowserEnvironment(firstBrowser),
+    MediaQueries,
+    new MediaQueries(firstBrowser),
   );
   const second = new ServiceRegistry().register(
-    BrowserEnvironment,
-    new BrowserEnvironment(secondBrowser),
+    MediaQueries,
+    new MediaQueries(secondBrowser),
   );
 
   try {
@@ -29,11 +29,11 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
           <StrictMode>
             {shouldShowFirst && (
               <ServiceProvider services={first}>
-                <DeviceLabel />
+                <LayoutLabel />
               </ServiceProvider>
             )}
             <ServiceProvider services={second}>
-              <DeviceLabel />
+              <LayoutLabel />
             </ServiceProvider>
           </StrictMode>,
         );
@@ -43,15 +43,15 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
       render(true);
 
       // Assert
-      expect(client.getText()).toBe("mobiledesktop");
-      expect(firstBrowser.getListenerCount()).toBe(1);
-      expect(secondBrowser.getListenerCount()).toBe(1);
+      expect(client.getText()).toBe("baselg");
+      expect(firstBrowser.getListenerCount()).toBe(2);
+      expect(secondBrowser.getListenerCount()).toBe(2);
 
       // Act
-      act(() => firstBrowser.resizeTo(2000));
+      act(() => firstBrowser.resizeTo(1024));
 
       // Assert
-      expect(client.getText()).toBe("desktopBigdesktop");
+      expect(client.getText()).toBe("lglg");
 
       // Act
       act(() => secondBrowser.resizeTo(768));
@@ -59,16 +59,16 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
       act(() => firstBrowser.resizeTo(600));
 
       // Assert
-      expect(client.getText()).toBe("mobile");
+      expect(client.getText()).toBe("md");
       expect(firstBrowser.getListenerCount()).toBe(0);
-      expect(secondBrowser.getListenerCount()).toBe(1);
+      expect(secondBrowser.getListenerCount()).toBe(2);
 
       // Act
       render(true);
 
       // Assert
-      expect(client.getText()).toBe("mobilemobile");
-      expect(firstBrowser.getListenerCount()).toBe(1);
+      expect(client.getText()).toBe("basemd");
+      expect(firstBrowser.getListenerCount()).toBe(2);
 
       // Act
       client.unmount();
@@ -83,6 +83,6 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
   }
 });
 
-function DeviceLabel() {
-  return <span>{useDevice()}</span>;
+function LayoutLabel() {
+  return <span>{useLayout()}</span>;
 }

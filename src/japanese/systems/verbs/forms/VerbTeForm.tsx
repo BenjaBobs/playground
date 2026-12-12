@@ -45,7 +45,7 @@ export function VerbTeForm() {
           {
             name: "Ending",
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 {settings.hiragana && <Md text={row.endingsHiragana} />}
                 {settings.romaji && <Md text={row.endingsRomaji} />}
               </Flex>
@@ -54,7 +54,7 @@ export function VerbTeForm() {
           {
             name: "Example",
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 {settings.hiragana && <Md text={row.exampleHiragana} />}
                 {settings.romaji && <Md text={row.exampleRomaji} />}
               </Flex>
@@ -63,7 +63,7 @@ export function VerbTeForm() {
           {
             name: "→",
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 {settings.hiragana && <Md text={row.transformationHiragana} />}
                 {settings.romaji && <Md text={row.transformationRomaji} />}
               </Flex>
@@ -72,7 +72,7 @@ export function VerbTeForm() {
           {
             name: "Te-form",
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 {settings.hiragana && <Md text={row.teFormHiragana} />}
                 {settings.romaji && <Md text={row.teFormRomaji} />}
               </Flex>
@@ -142,7 +142,7 @@ export function VerbTeForm() {
               },
             ]}
           >
-            <Flex right justify="center">
+            <Flex direction="row" justify="center">
               <Kana kana="た" romaji="ta" />
               <Kana kana="べ" romaji="be" />
               <KanaSwap
@@ -191,7 +191,7 @@ export function VerbTeForm() {
               },
             ]}
           >
-            <Flex right justify="center">
+            <Flex direction="row" justify="center">
               <Kana kana="あ" romaji="a" />
               <KanaSwap
                 kana="う"
@@ -211,7 +211,7 @@ export function VerbTeForm() {
         <h3>Example of irregular verb</h3>
         <Animator duration={5}>
           <Stack>
-            <Flex right>
+            <Flex direction="row">
               <Anim
                 setup={(x) => [
                   {
@@ -359,8 +359,9 @@ function KanaSwap(props: {
 function Kana(props: { kana: string; romaji: string; replacement?: boolean }) {
   return (
     <Flex
-      down
-      slim
+      direction="column"
+      width="fit-content"
+      height="fit-content"
       className={"kana-" + props.romaji}
       style={{
         marginLeft: props.replacement ? "-25%" : undefined,

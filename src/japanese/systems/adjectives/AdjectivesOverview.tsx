@@ -1,6 +1,6 @@
 import { ContentBox } from "@src/common/context-box/ContextBox";
 import { Flex } from "@src/common/flex/flex";
-import { useDevice } from "@src/common/hooks/useDeviceSize";
+import { useLayout } from "@src/common/hooks/useLayout";
 import { Table } from "@src/common/table/Table";
 import { Md } from "@src/common/txt/Md";
 import { JapaneseSettings } from "@src/japanese/japanese-settings";
@@ -16,7 +16,7 @@ export function AdjectivesOverview() {
   const settings = useService(JapaneseSettings);
   useNotifyRerender(settings);
 
-  const device = useDevice();
+  const isCompact = useLayout() === "base";
 
   return (
     <ContentBox>
@@ -64,7 +64,7 @@ export function AdjectivesOverview() {
           {
             name: "Example",
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 <Md text={row.example.romaji} />
               </Flex>
             ),
@@ -127,9 +127,9 @@ export function AdjectivesOverview() {
         columns={[
           {
             name: "Form",
-            width: device === "mobile" ? "20vw" : undefined,
+            width: isCompact ? "20vw" : undefined,
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 <b>
                   <Md text={row.form} />
                 </b>
@@ -142,7 +142,7 @@ export function AdjectivesOverview() {
           {
             name: "い",
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 {settings.hiragana && settings.casual && (
                   <Md text={row.i.hiragana} />
                 )}
@@ -161,7 +161,7 @@ export function AdjectivesOverview() {
           {
             name: "な",
             render: (row) => (
-              <Flex down>
+              <Flex direction="column">
                 {settings.hiragana && settings.casual && (
                   <Md text={row.na.hiragana} />
                 )}

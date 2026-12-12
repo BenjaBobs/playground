@@ -31,7 +31,7 @@ export function KanaTyper() {
 
   return (
     <ContentBox>
-      <Flex itemsPlacement="center" gap={12}>
+      <Flex align="center" textAlign="center" gap={12}>
         <Dropdown trigger="click" content={<KanaTyperSettings />}>
           <span className="clickable">&#128736;</span>
         </Dropdown>
@@ -56,8 +56,9 @@ export function KanaTyper() {
             <span style={{ opacity: 0, width: 0, height: "2em" }}>|</span>
             {row.map((it) => (
               <Flex
-                down
-                itemsPlacement="center"
+                direction="column"
+                align="center"
+                textAlign="center"
                 key={it.idx}
                 className={
                   { true: "correct", false: "incorrect", undefined: "" }[
@@ -145,7 +146,7 @@ function KanaTyperSettings() {
 
   return (
     <Flex
-      down
+      direction="column"
       bg="white"
       pad={8}
       gap={8}
@@ -161,7 +162,7 @@ function KanaTyperSettings() {
         Save settings in localStorage
       </CheckBox>
       <h3>Selected Kana</h3>
-      <Flex itemsPlacement="center">
+      <Flex align="center" textAlign="center">
         Time in seconds{" "}
         <input
           value={settings.timeLimitMs / 1000}
@@ -172,7 +173,7 @@ function KanaTyperSettings() {
           }}
         />
       </Flex>
-      <Flex itemsPlacement="center">
+      <Flex align="center" textAlign="center">
         Hint delay in seconds{" "}
         <input
           value={settings.hintDelayMs / 1000}
@@ -204,7 +205,7 @@ function KanaTyperSettings() {
       </Flex>
       <Flex gap={12}>
         {Object.entries(kanaTables).map(([script, rows]) => (
-          <Flex down key={script}>
+          <Flex direction="column" key={script}>
             {Object.entries<readonly string[]>(rows).map(([rowName, kanas]) => (
               <CheckBox
                 key={rowName}
@@ -220,7 +221,7 @@ function KanaTyperSettings() {
         ))}
       </Flex>
       <h3>Kana likelyhood</h3>
-      <Flex itemsPlacement="center">
+      <Flex align="center" textAlign="center">
         Correct decrease
         <input
           value={settings.kanaLikelyhoodCorrectDecrease}
@@ -233,7 +234,7 @@ function KanaTyperSettings() {
           }}
         />
       </Flex>
-      <Flex itemsPlacement="center">
+      <Flex align="center" textAlign="center">
         Wrong increase
         <input
           value={settings.kanaLikelyhoodWrongIncrease}

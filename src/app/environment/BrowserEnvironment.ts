@@ -1,10 +1,12 @@
+import type { MediaQueryWindow } from "@src/common/responsive/MediaQueries";
+
 export class BrowserEnvironment {
   constructor(public readonly window: WindowLike) {}
 }
 
 export type BrowserEventType = "popstate" | "hashchange" | "scroll" | "resize";
 
-export interface WindowLike {
+export interface WindowLike extends MediaQueryWindow {
   readonly location: LocationLike;
   readonly history: HistoryLike;
   readonly document: {

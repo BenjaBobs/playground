@@ -3,6 +3,7 @@ import type {
   HistoryLike,
   WindowLike,
 } from "./BrowserEnvironment";
+import type { MediaQueryListLike } from "@src/common/responsive/MediaQueries";
 
 export interface WindowFake extends WindowLike {
   readonly history: HistoryLike & {
@@ -26,6 +27,11 @@ export function createWindowFake(
   let scrollTop = 0;
   let innerWidth = 1024;
   const listeners = new Map<BrowserEventType, Set<() => void>>();
+  const mediaQueries: {
+    readMatches: () => boolean;
+    matches: boolean;
+    listeners: Set<() => void>;
+  }[] = [];
   const dispatch = (type: BrowserEventType) => {
     for (const listener of [...(listeners.get(type) ?? [])]) listener();
   };
@@ -66,11 +72,42 @@ export function createWindowFake(
       forward: () => traverse(1),
     },
     document: { getElementById: () => null },
+    matchMedia(query): MediaQueryListLike {
+      // Only the width queries used by this application; not a CSS parser.
+      const match = /^\((min|max)-width: ([\d.]+)(px|rem)\)$/.exec(query);
+      if (!match) throw new Error(`Unsupported fake media query: ${query}`);
+
+      const threshold = Number(match[2]) * (match[3] === "rem" ? 16 : 1);
+      const readMatches = () =>
+        match[1] === "min" ? innerWidth >= threshold : innerWidth <= threshold;
+      const entry = {
+        readMatches,
+        matches: readMatches(),
+        listeners: new Set<() => void>(),
+      };
+      mediaQueries.push(entry);
+
+      return {
+        get matches() {
+          return entry.matches;
+        },
+        addEventListener: (_type, listener) => entry.listeners.add(listener),
+        removeEventListener: (_type, listener) =>
+          entry.listeners.delete(listener),
+      };
+    },
     get innerWidth() {
       return innerWidth;
     },
     resizeTo(width) {
       innerWidth = width;
+      for (const entry of mediaQueries) {
+        const matches = entry.readMatches();
+        if (matches === entry.matches) continue;
+
+        entry.matches = matches;
+        for (const listener of [...entry.listeners]) listener();
+      }
       dispatch("resize");
     },
     get scrollY() {
@@ -93,6 +130,7 @@ export function createWindowFake(
     },
     dispatch,
     getListenerCount: () =>
-      [...listeners.values()].reduce((total, group) => total + group.size, 0),
+      [...listeners.values()].reduce((total, group) => total + group.size, 0) +
+      mediaQueries.reduce((total, entry) => total + entry.listeners.size, 0),
   };
 }

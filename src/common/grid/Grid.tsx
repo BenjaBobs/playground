@@ -1,52 +1,33 @@
-import { CSSProperties, PropsWithChildren } from "react";
+import type { CSSProperties } from "react";
+import {
+  resolveLayoutProps,
+  gridAlignmentProperties,
+  type GridAlignmentValues,
+  type LayoutProperties,
+  type LocalValue,
+  type LayoutElementProps,
+  type LayoutValues,
+} from "../layout/layoutProps";
+import "./Grid.css";
 
-export function Grid(
-  props: PropsWithChildren<{
-    style?: CSSProperties;
-    className?: string;
-    cols: string;
-    rows?: string;
-    gap?: number | [number, number];
-  }>,
-) {
-  const gap = Array.isArray(props.gap)
-    ? props.gap
-    : [props.gap ?? 0, props.gap ?? 0];
+export const gridProperties = {
+  ...gridAlignmentProperties,
+  cols: ["grid-template-columns", true],
+  rows: ["grid-template-rows", true],
+} as const satisfies LayoutProperties<GridValues>;
 
-  const style: CSSProperties = {
-    display: "grid",
-    gridTemplateColumns: props.cols,
-    gridTemplateRows: props.rows,
-    gap: `${gap[0]}px ${gap[1]}px`,
-    ...props.style,
-  };
+type GridValues = GridAlignmentValues & {
+  cols?: LocalValue<CSSProperties["gridTemplateColumns"]>;
+  rows?: LocalValue<CSSProperties["gridTemplateRows"]>;
+};
 
-  return (
-    <div style={style} className={`grid ${props.className || ""}`}>
-      {props.children}
-    </div>
-  );
+export type GridProps = LayoutElementProps<GridValues>;
+export type GridItemProps = LayoutElementProps<LayoutValues>;
+
+export function Grid(props: GridProps) {
+  return <div {...resolveLayoutProps(props, "grid", gridProperties)} />;
 }
 
-export function GridItem(
-  props: PropsWithChildren<{
-    style?: CSSProperties;
-    className?: string;
-    row: string;
-    col: string;
-    pad?: CSSProperties["padding"];
-  }>,
-) {
-  const style: CSSProperties = {
-    gridColumn: props.col,
-    gridRow: props.row,
-    padding: props.pad,
-    ...props.style,
-  };
-
-  return (
-    <div style={style} className={`grid-item ${props.className}`}>
-      {props.children}
-    </div>
-  );
+export function GridItem(props: GridItemProps) {
+  return <div {...resolveLayoutProps(props, "grid-item")} />;
 }

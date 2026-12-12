@@ -6,6 +6,7 @@ import { RuntimeEnvironment } from "./environment/RuntimeEnvironment";
 import { AddressBar } from "../navigation/system/AddressBar";
 import { JapaneseSettings } from "../japanese/japanese-settings";
 import { KanaTyperGame } from "../japanese/exercises/kana-typer/KanaTyperGame";
+import { MediaQueries } from "../common/responsive/MediaQueries";
 import { createWindowFake } from "./environment/WindowLike.testing";
 
 test("creates fresh registries and services even for the same window", () => {
@@ -40,6 +41,8 @@ test("creates fresh registries and services even for the same window", () => {
       second.get(AddressBar).__getNavigation().entryId,
     );
     expect(secondRuntime.createId).not.toHaveBeenCalled();
+
+    expect(first.get(MediaQueries)).not.toBe(second.get(MediaQueries));
 
     first.assertAllUsed();
     second.assertAllUsed();
@@ -92,6 +95,7 @@ test("keeps distinct injected windows independent across teardown", () => {
     // Assert
     expect(secondAddressBar.__getNavigation().entryId).toBe("entry-2");
 
+    second.get(MediaQueries);
     second.get(RuntimeEnvironment);
     second.get(JapaneseSettings);
     second.get(KanaTyperGame);

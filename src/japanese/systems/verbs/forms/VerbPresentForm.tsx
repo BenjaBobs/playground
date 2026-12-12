@@ -43,7 +43,7 @@ export function VerbPresentForm() {
               const joined = row.endings.join(" ");
 
               return (
-                <Flex down center>
+                <Flex direction="column" align="center" justify="center">
                   {settings.japanese && (
                     <Md text={KanaUtils.toHiragana(joined)} />
                   )}
@@ -55,7 +55,7 @@ export function VerbPresentForm() {
           {
             name: "Transformation",
             render: (row) => (
-              <Flex down center>
+              <Flex direction="column" align="center" justify="center">
                 {settings.japanese && (
                   <Md text={KanaUtils.toHiragana(row.transformation)} />
                 )}
@@ -66,7 +66,7 @@ export function VerbPresentForm() {
           {
             name: "Example",
             render: (row) => (
-              <Flex down center>
+              <Flex direction="column" align="center" justify="center">
                 {settings.japanese && (
                   <Md text={KanaUtils.toHiragana(row.example)} />
                 )}
@@ -77,7 +77,7 @@ export function VerbPresentForm() {
           {
             name: "Keigo form",
             render: (row) => (
-              <Flex down center>
+              <Flex direction="column" align="center" justify="center">
                 {settings.japanese && (
                   <Md text={KanaUtils.toHiragana(row.keigoForm)} />
                 )}

@@ -6,6 +6,8 @@ import { createAppServices } from "@src/app/createAppServices";
 import { ServiceProvider } from "@src/app/services/ServiceProvider";
 import { appRouter } from "@src/navigation/app-routes";
 import { AppRouter } from "@src/navigation/system/AppRouter";
+import { MediaQueries } from "@src/common/responsive/MediaQueries";
+import { LayoutViewport } from "@src/common/responsive/LayoutViewport";
 
 const rootElement =
   document.getElementById("root") ??
@@ -27,6 +29,12 @@ const services = createAppServices(window, {
     return () => clearInterval(handle);
   },
 });
+const layoutViewport = new LayoutViewport(
+  services.get(MediaQueries),
+  document.body.classList,
+);
+layoutViewport.initialize();
+
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
@@ -41,6 +49,7 @@ if (import.meta.hot)
     try {
       root.unmount();
     } finally {
+      layoutViewport.dispose();
       services.dispose();
     }
   });

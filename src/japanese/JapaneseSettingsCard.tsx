@@ -9,10 +9,10 @@ export function JapaneseSettingsCard() {
   useNotifyRerender(settings);
 
   return (
-    <Flex down bg="white" pad={8} border="1px solid black">
+    <Flex direction="column" bg="white" pad={8} border="1px solid black">
       <h3>Settings</h3>
-      <Flex center gap={40}>
-        <Flex down>
+      <Flex align="center" justify="center" gap={40}>
+        <Flex direction="column">
           <CheckBox
             checked={settings.japanese}
             onChange={(value) => (settings.japanese = value)}
@@ -38,7 +38,7 @@ export function JapaneseSettingsCard() {
             Romaji
           </CheckBox>
         </Flex>
-        <Flex down>
+        <Flex direction="column">
           <CheckBox
             checked={settings.casual}
             onChange={(value) => (settings.casual = value)}

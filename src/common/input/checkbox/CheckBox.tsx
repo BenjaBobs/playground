@@ -10,9 +10,11 @@ export function CheckBox(
 ) {
   return (
     <Flex
-      right
-      slim
-      center
+      direction="row"
+      width="fit-content"
+      height="fit-content"
+      align="center"
+      justify="center"
       className="checkbox-container"
       gap={4}
       onClick={() => props.onChange?.(!props.checked)}
