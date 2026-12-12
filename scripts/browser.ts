@@ -164,6 +164,7 @@ async function inspectBrowser(
 
   const events: { type: string; message: string }[] = [];
   const viewport = { width: options.width, height: options.height };
+  const chromiumSandbox = Bun.env.BUBBLEWRAPPED !== "true";
   let browser: Browser | undefined;
   let context: BrowserContext | undefined;
   let page: Page | undefined;
@@ -182,7 +183,7 @@ async function inspectBrowser(
     });
 
     const { chromium } = await import("playwright");
-    browser = await chromium.launch({ headless: true, chromiumSandbox: true });
+    browser = await chromium.launch({ headless: true, chromiumSandbox });
     context = await browser.newContext({
       baseURL: server.url.origin,
       viewport,
@@ -241,6 +242,7 @@ async function inspectBrowser(
             status: succeeded ? "passed" : "failed",
             path: options.path,
             viewport,
+            chromiumSandbox,
             error: errorMessage,
             events,
           },
