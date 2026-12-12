@@ -19,6 +19,10 @@ This file defines how work is agreed, authorized, verified, and reported. `.agen
 
 After compaction, reread the applicable procedures before resuming work. Recover the current scope, constraints, approvals, and outstanding instructions from their authoritative records; use the summary as a navigation aid, not a replacement. Do not infer missing authorization from a summary.
 
+## Documentation
+
+Keep `docs/` focused on current behavior, architecture, and usage. Update explanations in place. Keep historical records and future work out of Git: use `records.local/` for audits, reviews, and migration history, and `.alta/tasks/` or `.alta/plans/` for proposed work. Keep disposable investigation artifacts in the temporary workspace.
+
 ## Temporary workspace
 
 Use `tmp/agents/<session-id>/` under the repository root for agent scratchpads, temporary scripts, diagnostic output, and intermediate artifacts. If the host-provided scratchpad is inaccessible, use this location instead. Keep the current task instructions and decisions in a clearly named record, and reread it after compaction and before reporting completion.
