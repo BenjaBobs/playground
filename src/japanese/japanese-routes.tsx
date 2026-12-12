@@ -18,9 +18,9 @@ export const japaneseRoutes = createRouter(
       label: "Japanese",
       extra: (
         <Dropdown trigger="click" content={<JapaneseSettingsCard />}>
-          <span className="clickable" aria-label="Japanese settings">
-            &#128736;
-          </span>
+          <button type="button" aria-label="Japanese settings">
+            <span aria-hidden="true">&#128736;</span>
+          </button>
         </Dropdown>
       ),
     },

@@ -12,6 +12,7 @@ export function NavLink(props: {
   style?: (isActive: boolean) => CSSProperties | undefined;
   shouldMatchExactly?: boolean;
   shouldPreventInstantTouchClick?: boolean;
+  tabIndex?: number;
 }) {
   const addressBar = useService(AddressBar);
   useNotifyRerender(addressBar, (state) => [state.path]);
@@ -29,6 +30,7 @@ export function NavLink(props: {
       className={props.className?.(isActive)}
       style={props.style?.(isActive)}
       aria-current={isCurrentPage ? "page" : undefined}
+      tabIndex={props.tabIndex}
       shouldPreventInstantTouchClick={
         props.shouldPreventInstantTouchClick && isActive
       }

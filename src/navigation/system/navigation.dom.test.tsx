@@ -64,42 +64,289 @@ test.each([
   },
 );
 
-test("menu uses generated links, active branches and settings metadata", async () => {
+test("original menu columns retain counts, generated links and settings", async () => {
   // Arrange
   await runWithApp("/playground/home", (app) => {
-    const link = app.client.container.querySelector<HTMLAnchorElement>(
-      'a[href="/playground/japanese"]',
+    const toggle =
+      app.client.container.querySelector<HTMLButtonElement>(".nav-menu-count")!;
+    const column = app.client.container.querySelector(".nav-menu-breadcrumb")!;
+    const sibling = column.querySelector<HTMLAnchorElement>(
+      ".nav-menu-choices > a",
+    )!;
+
+    // Assert
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-controls")).toBe(
+      column.querySelector(".nav-menu-choices")!.id,
     );
-    expect(link).not.toBeNull();
+    expect(toggle.textContent).toBe("2");
+    expect(toggle.getAttribute("aria-label")).toBe("Home: 2 menu items");
+    expect(sibling.parentElement?.getAttribute("aria-hidden")).toBe("true");
+    expect(sibling.tabIndex).toBe(-1);
 
     // Act
+    act(() => toggle.click());
+
+    // Assert
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      Array.from(column.querySelectorAll("a"), (link) => link.textContent),
+    ).toEqual(["Home", "Japanese"]);
+    expect(sibling.parentElement?.getAttribute("aria-hidden")).toBe("false");
+    expect(sibling.tabIndex).toBe(0);
+
+    // Act: opening a destination in another tab must not dismiss this list.
     act(() =>
-      link!.dispatchEvent(
+      sibling.dispatchEvent(
         new window.MouseEvent("click", {
           bubbles: true,
           cancelable: true,
           button: 0,
+          ctrlKey: true,
         }),
       ),
     );
 
     // Assert
-    expect(app.addressBar.path).toBe("/playground/japanese/kana");
-    expect(
-      app.client.container.querySelector('a[aria-current="page"]')?.textContent,
-    ).toBe("Kana table");
-    expect(app.client.container.querySelector("button")?.textContent).toBe(
-      "Settings",
-    );
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(app.addressBar.path).toBe("/playground/home");
 
     // Act
+    act(() => sibling.click());
+
+    // Assert
+    expect(app.addressBar.path).toBe("/playground/japanese/kana");
+    expect(
+      app.client.container
+        .querySelector(".nav-menu-count")
+        ?.getAttribute("aria-expanded"),
+    ).toBe("false");
+    expect(
+      app.client.container.querySelector('[aria-current="page"]')?.textContent,
+    ).toContain("Kana table");
+    expect(
+      app.client.container.querySelector(
+        ".nav-menu-current > button:not(.nav-menu-count)",
+      )?.textContent,
+    ).toBe("Settings");
+    expect(
+      Array.from(
+        app.client.container.querySelectorAll(".nav-menu-count"),
+        (count) => count.textContent,
+      ),
+    ).toEqual(["2", "2"]);
+
+    // Act
+    act(() =>
+      app.client.container
+        .querySelector<HTMLButtonElement>(".nav-menu-count")!
+        .click(),
+    );
     act(() => app.browser.history.back());
 
     // Assert
+    expect(
+      app.client.container
+        .querySelector(".nav-menu-count")
+        ?.getAttribute("aria-expanded"),
+    ).toBe("false");
     expect(app.addressBar.path).toBe("/playground/home");
     expect(app.client.container.querySelector("main")?.textContent).toContain(
       "Home page",
     );
+
+    // Act: a level with no alternatives still shows its total, but no dead toggle.
+    act(() =>
+      app.addressBar.setUrl(
+        app.router.playground.japanese.systems.verbs._createLink(),
+      ),
+    );
+
+    // Assert
+    const columns = app.client.container.querySelectorAll(
+      ".nav-menu-breadcrumb",
+    );
+    const leaf = columns[columns.length - 1];
+    expect(leaf.querySelector(".nav-menu-single-count")?.textContent).toBe("1");
+    expect(leaf.querySelector("button")).toBeNull();
+    expect(leaf.querySelector(".nav-menu-choices")).toBeNull();
+  });
+});
+
+test("breadcrumb choices switch levels and dismiss with Escape, outside input or their trigger", async () => {
+  // Arrange
+  await runWithApp("/playground/japanese/kana", (app) => {
+    const [rootToggle, pageToggle] =
+      app.client.container.querySelectorAll<HTMLButtonElement>(
+        ".nav-menu-count",
+      );
+    const [, column] = app.client.container.querySelectorAll<HTMLDivElement>(
+      ".nav-menu-breadcrumb",
+    );
+    const sibling = column.querySelector<HTMLAnchorElement>(
+      ".nav-menu-choices > a",
+    )!;
+
+    // Act
+    act(() => rootToggle.click());
+    act(() => {
+      pageToggle.focus();
+      pageToggle.click();
+    });
+
+    // Assert
+    expect(rootToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(pageToggle.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      Array.from(column.querySelectorAll("a"), (link) => link.textContent),
+    ).toEqual(["Kana table", "Systems"]);
+    expect(sibling.tabIndex).toBe(0);
+
+    // Act
+    sibling.focus();
+    act(() =>
+      sibling.dispatchEvent(
+        new window.KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+    );
+
+    // Assert
+    expect(sibling.parentElement?.getAttribute("aria-hidden")).toBe("true");
+    expect(sibling.tabIndex).toBe(-1);
+    expect(pageToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(app.client.container.ownerDocument.activeElement).toBe(pageToggle);
+    expect(app.addressBar.path).toBe("/playground/japanese/kana");
+
+    // Act
+    act(() => pageToggle.click());
+    act(() => pageToggle.click());
+
+    // Assert
+    expect(pageToggle.getAttribute("aria-expanded")).toBe("false");
+
+    // Act
+    act(() => rootToggle.click());
+    act(() =>
+      app.client.container
+        .querySelector("main")!
+        .dispatchEvent(new window.Event("pointerdown", { bubbles: true })),
+    );
+
+    // Assert
+    expect(rootToggle.getAttribute("aria-expanded")).toBe("false");
+
+    // Arrange
+    const outsideButton =
+      app.client.container.ownerDocument.createElement("button");
+    app.client.container.append(outsideButton);
+
+    // Act
+    act(() => rootToggle.click());
+    act(() => outsideButton.focus());
+
+    // Assert
+    expect(rootToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(app.client.container.ownerDocument.activeElement).toBe(
+      outsideButton,
+    );
+  });
+});
+
+test("breadcrumb text navigates on the first touch without opening its choices", async () => {
+  // Arrange
+  await runWithApp("/playground/japanese/kana", (app) => {
+    const toggle =
+      app.client.container.querySelector<HTMLButtonElement>(".nav-menu-count")!;
+    const originalHistoryLength = app.browser.history.length;
+
+    // Act
+    act(() => {
+      const ancestor = app.client.container.querySelector<HTMLAnchorElement>(
+        '.nav-menu-current > a[href="/playground/japanese"]',
+      )!;
+      ancestor.dispatchEvent(new window.Event("touchstart", { bubbles: true }));
+      ancestor.click();
+    });
+
+    // Assert: the ancestor navigates and its index redirect replaces that entry.
+    expect(app.browser.history.length).toBe(originalHistoryLength + 1);
+    expect(app.addressBar.path).toBe("/playground/japanese/kana");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    // Act: choosing the current page also dismisses the disclosure.
+    const pageToggle =
+      app.client.container.querySelectorAll<HTMLButtonElement>(
+        ".nav-menu-count",
+      )[1];
+    act(() => pageToggle.click());
+    act(() =>
+      app.client.container
+        .querySelector<HTMLAnchorElement>(
+          '.nav-menu-current > a[aria-current="page"]',
+        )!
+        .click(),
+    );
+
+    // Assert
+    expect(pageToggle.getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+test("hover and count taps share a simple open or closed column state", async () => {
+  // Arrange
+  await runWithApp("/playground/home", (app) => {
+    const column = app.client.container.querySelector(".nav-menu-breadcrumb")!;
+    const toggle = column.querySelector<HTMLButtonElement>(".nav-menu-count")!;
+    toggle.focus();
+    const enter = (pointerType: string) =>
+      column.dispatchEvent(
+        new window.PointerEvent("pointerover", {
+          pointerType,
+          bubbles: true,
+        }),
+      );
+    const leave = () =>
+      column.dispatchEvent(
+        new window.PointerEvent("pointerout", {
+          pointerType: "mouse",
+          bubbles: true,
+          relatedTarget: app.client.container.ownerDocument.body,
+        }),
+      );
+
+    // Act
+    act(() => enter("touch"));
+
+    // Assert
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    // Act
+    act(() => enter("mouse"));
+
+    // Assert
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    // Act
+    act(() => leave());
+
+    // Assert
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    // Act
+    act(() => toggle.click());
+
+    // Assert
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    // Act
+    act(() => toggle.click());
+
+    // Assert
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
 });
 
@@ -486,6 +733,14 @@ function createTestRouter() {
         kana: {
           _meta: { label: "Kana table" },
           _render: () => <h1 id="lesson">Kana page</h1>,
+        },
+        systems: {
+          _meta: { label: "Systems" },
+          _render: () => <h1>Systems page</h1>,
+          verbs: {
+            _meta: { label: "Verbs" },
+            _render: () => <h1>Verbs page</h1>,
+          },
         },
       },
     },
