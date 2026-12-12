@@ -1,0 +1,112 @@
+.floating-window {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  line-height: normal;
+  box-sizing: border-box;
+  width: max-content;
+  height: fit-content;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.floating-window[data-state="closing"] {
+  pointer-events: none;
+}
+.floating-window[data-placement] {
+  inset: auto;
+  margin: 8px;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline,
+    --window-below,
+    --window-above;
+  /* Let a short surface fit, but try the opposite side before shrinking
+    a tall one to an unusable sliver. */
+  max-height: max(min(160px, 35dvh), calc(100% - 16px));
+  position-visibility: anchors-visible;
+}
+/* Clear alignment insets when neither edge can fit the surface. Otherwise
+   the last successful side can stick across a resize and cover the anchor. */
+@position-try --window-below {
+  position-area: bottom span-all;
+  inset: auto;
+  justify-self: anchor-center;
+  margin: var(--gap) 8px 8px;
+}
+@position-try --window-above {
+  position-area: top span-all;
+  inset: auto;
+  justify-self: anchor-center;
+  margin: 8px 8px var(--gap);
+}
+.floating-window[data-placement^="bottom"] {
+  position-area: bottom span-all;
+  justify-self: anchor-center;
+  margin-top: var(--gap);
+}
+.floating-window[data-placement^="top"] {
+  position-area: top span-all;
+  justify-self: anchor-center;
+  margin-bottom: var(--gap);
+}
+.floating-window[data-placement^="right"] {
+  position-area: right span-all;
+  align-self: anchor-center;
+  margin-left: var(--gap);
+}
+.floating-window[data-placement^="left"] {
+  position-area: left span-all;
+  align-self: anchor-center;
+  margin-right: var(--gap);
+}
+.floating-window:is([data-placement^="left"], [data-placement^="right"]) {
+  max-width: max(min(160px, 35dvw), calc(100% - 16px));
+}
+.floating-window:is(
+  [data-placement="bottom-start"],
+  [data-placement="top-start"]
+) {
+  left: max(0px, anchor(left) - 8px);
+  right: 0;
+  justify-self: start;
+}
+.floating-window:is([data-placement="bottom-end"], [data-placement="top-end"]) {
+  left: 0;
+  right: max(0px, anchor(right) - 8px);
+  justify-self: end;
+}
+.floating-window[data-placement="right-start"] {
+  position-area: right span-bottom;
+  align-self: start;
+  margin-top: 0;
+}
+.floating-window[data-placement="left-start"] {
+  position-area: left span-bottom;
+  align-self: start;
+  margin-top: 0;
+}
+.floating-window[data-placement="right-end"] {
+  position-area: right span-top;
+  align-self: end;
+  margin-bottom: 0;
+}
+.floating-window[data-placement="left-end"] {
+  position-area: left span-top;
+  align-self: end;
+  margin-bottom: 0;
+}
+.floating-window[data-coordinates] {
+  inset: auto;
+  margin: 0;
+  left: var(--x);
+  top: var(--y);
+  translate: min(0px, 100dvw - var(--x) - 100% - 8px)
+    min(0px, 100dvh - var(--y) - 100% - 8px);
+}

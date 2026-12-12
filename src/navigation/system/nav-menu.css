@@ -15,7 +15,6 @@
   height: var(--menu-row-height);
 }
 .nav-menu-current > :is(a, button),
-.nav-menu-current > .dropdown > .dropdown-trigger > button,
 .nav-menu-options > a,
 .nav-menu-choices > a {
   display: block;

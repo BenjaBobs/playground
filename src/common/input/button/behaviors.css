@@ -1,0 +1,13 @@
+.button-hint,
+.button-confirmation {
+  padding: 8px;
+  background: white;
+  border: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+.button-confirmation p {
+  margin-bottom: 8px;
+}
+.button-confirmation button + button {
+  margin-inline-start: 8px;
+}

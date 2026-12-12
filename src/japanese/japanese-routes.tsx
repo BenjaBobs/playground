@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { createRouter } from "../navigation/system/createRouter";
 import { Redirect } from "../navigation/system/Redirect";
-import { Dropdown } from "../common/windows/dropdown/Dropdown";
+import { Button } from "../common/input/button/Button";
+import { dropdown } from "../common/input/button/behaviors";
 import { JapaneseSettingsCard } from "./JapaneseSettingsCard";
 import { KanaTablePage } from "./kana-table/KanaTable";
 import { SystemsOverview } from "./systems/SystemsOverview";
@@ -17,11 +18,12 @@ export const japaneseRoutes = createRouter(
     _meta: {
       label: "Japanese",
       extra: (
-        <Dropdown trigger="click" content={<JapaneseSettingsCard />}>
-          <button type="button" aria-label="Japanese settings">
-            <span aria-hidden="true">&#128736;</span>
-          </button>
-        </Dropdown>
+        <Button
+          aria-label="Japanese settings"
+          behaviors={[dropdown(<JapaneseSettingsCard />)]}
+        >
+          <span aria-hidden="true">&#128736;</span>
+        </Button>
       ),
     },
     _index: (): ReactNode => (

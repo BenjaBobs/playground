@@ -1,6 +1,7 @@
 import { ContentBox } from "@src/common/context-box/ContextBox";
 import { useEffect, useId, useRef, type CSSProperties } from "react";
-import { Dropdown } from "@src/common/windows/dropdown/Dropdown";
+import { Button } from "@src/common/input/button/Button";
+import { dropdown } from "@src/common/input/button/behaviors";
 import { CheckBox } from "@src/common/input/checkbox/CheckBox";
 import { Flex } from "@src/common/flex/flex";
 import { useService } from "@src/app/services/ServiceProvider";
@@ -32,9 +33,13 @@ export function KanaTyper() {
   return (
     <ContentBox>
       <Flex align="center" textAlign="center" gap={12}>
-        <Dropdown trigger="click" content={<KanaTyperSettings />}>
-          <span className="clickable">&#128736;</span>
-        </Dropdown>
+        <Button
+          className="clickable kana-settings-trigger"
+          aria-label="Exercise settings"
+          behaviors={[dropdown(<KanaTyperSettings />)]}
+        >
+          <span aria-hidden="true">&#128736;</span>
+        </Button>
         <h1>Kana typer</h1>
       </Flex>
       <div>
@@ -155,7 +160,7 @@ function KanaTyperSettings() {
       pad={8}
       gap={8}
       border="1px solid black"
-      style={{ minWidth: 350 }}
+      className="kana-settings"
     >
       <CheckBox
         checked={settings.saveInLocalStorage}
@@ -209,7 +214,7 @@ function KanaTyperSettings() {
           Handakuten
         </CheckBox>
       </Flex>
-      <Flex gap={12}>
+      <Flex gap={12} wrap="wrap">
         {Object.entries(kanaTables).map(([script, rows]) => (
           <Flex direction="column" key={script}>
             {Object.entries<readonly string[]>(rows).map(([rowName, kanas]) => (

@@ -17,6 +17,19 @@ export function withTestClient<Args extends unknown[]>(run: TestBody<Args>) {
 export async function runWithReactDom(run: TestBody): Promise<void> {
   const window = new Window({ url: "http://localhost/" });
   const document = window.document as unknown as Document;
+  // Happy DOM lacks the Popover API. Model visibility only; top-layer layout,
+  // focus and native dismissal are verified in the browser workbench.
+  const prototype = window.HTMLElement.prototype;
+  const installPopoverStub = !("showPopover" in prototype);
+  if (installPopoverStub)
+    Object.assign(prototype, {
+      showPopover(this: HTMLElement) {
+        this.style.display = "block";
+      },
+      hidePopover(this: HTMLElement) {
+        this.style.display = "none";
+      },
+    });
   const container = document.createElement("div");
   document.body.append(container);
 
@@ -58,6 +71,10 @@ export async function runWithReactDom(run: TestBody): Promise<void> {
       await unmount();
     } finally {
       try {
+        if (installPopoverStub) {
+          Reflect.deleteProperty(prototype, "showPopover");
+          Reflect.deleteProperty(prototype, "hidePopover");
+        }
         await window.happyDOM.close();
       } finally {
         for (const entry of previousGlobalDescriptors)

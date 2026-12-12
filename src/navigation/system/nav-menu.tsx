@@ -88,7 +88,9 @@ export function NavMenu(props: { root: object }) {
         event.preventDefault();
         event.stopPropagation();
         navRef.current
-          ?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')
+          ?.querySelector<HTMLButtonElement>(
+            '.nav-menu-count[aria-expanded="true"]',
+          )
           ?.focus();
         setExpandedPath(null);
       }}

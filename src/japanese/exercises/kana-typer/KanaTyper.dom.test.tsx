@@ -255,14 +255,5 @@ test(
 );
 
 async function openSettings(app: TestScope) {
-  await app.click({ css: ".dropdown-trigger" });
-
-  await app.update(async () => {
-    await Promise.all(
-      app
-        .getElement({ css: ".wdw" })
-        .getAnimations()
-        .map((animation) => animation.finished),
-    );
-  });
+  await app.click({ role: "button", name: "Exercise settings" });
 }
