@@ -60,7 +60,9 @@ Choose names that explain intent where they are used, without requiring the read
 
 ## Test coverage
 
-Before adding a case or assertion, compare it with existing coverage and identify the distinct failure it should catch. Extend an existing case when it already exercises the same scenario; add a separate case when it protects a distinct failure mode. Repeated assertions after different actions can verify a state transition or lack of change and are not redundant merely because their expected values match.
+When adding or reviewing a case or assertion, ask: **What plausible defect would this catch that the remaining tests would not?** Compare coverage across the suite, including other test layers. If there is no distinct failure, omit the assertion or consolidate it with the clearest existing proof. Extend an existing case when it already exercises the same scenario; add a separate case when it protects a distinct failure mode.
+
+Distinguish repeated setup from repeated proof. Extracting a fixture can simplify setup, but it does not eliminate redundant coverage. Conversely, identical assertions after different actions can verify a transition or the absence of a change. Keep them when they catch distinct failures.
 
 Keep unit tests focused on the owning mechanism. Integration tests should verify wiring, lifecycle or interactions that unit tests cannot establish, rather than replaying the same behavior through a larger setup. Keep type-only assertions in code checked by the type checker; a runtime assertion that a fixture is a function does not validate them.
 
