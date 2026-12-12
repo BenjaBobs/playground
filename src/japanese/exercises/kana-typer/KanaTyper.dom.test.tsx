@@ -1,18 +1,22 @@
 import { expect, test } from "bun:test";
-import { act, StrictMode, type ReactNode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { createAppServices } from "../../../app/createAppServices";
 import { createRuntimeFake } from "../../../app/environment/RuntimeEnvironment.testing";
 import { createWindowFake } from "../../../app/environment/WindowLike.testing";
 import { ServiceProvider } from "../../../app/services/ServiceProvider";
 import { RouterProvider } from "../../../navigation/system/active-route";
 import { createRouter } from "../../../navigation/system/createRouter";
-import { runWithReactDom } from "../../../testing/runWithReactDom.testing";
+import { withTestClient } from "../../../testing/runWithReactDom.testing";
+import type { TestScope } from "@src/testing/TestClient.testing";
 import { KanaTyperGame } from "./KanaTyperGame";
 import { KanaTyper } from "./KanaTyper";
 
-test("cached route content and settings update only their own app and retain learning across visits", async () => {
-  // Arrange: no Beyond/observer wrapper; both apps share the exact same route element.
-  await runWithReactDom(async (client) => {
+const typingInput = { css: "#kana-typer-input" };
+
+test(
+  "cached route content and settings update only their own app and retain learning across visits",
+  withTestClient(async (client) => {
+    // Arrange: no Beyond/observer wrapper; both apps share the exact same route element.
     const firstRuntime = createRuntimeFake(() => 0);
     const secondRuntime = createRuntimeFake(() => 0);
     for (const [runtime, kana] of [
@@ -53,15 +57,12 @@ test("cached route content and settings update only their own app and retain lea
 
     try {
       // Act
-      render();
-      const firstScope = client.container.querySelector(
-        '[data-scope="first"]',
-      )!;
-      const secondScope = client.container.querySelector(
-        '[data-scope="second"]',
-      )!;
+      await render();
+      const firstApp = client.within({ css: '[data-scope="first"]' });
+      const secondApp = client.within({ css: '[data-scope="second"]' });
+      const secondScope = secondApp.getElement();
       const secondMarkup = secondScope.innerHTML;
-      await openSettings(firstScope);
+      await openSettings(firstApp);
 
       // Assert: opening/rendering settings never writes storage.
       expect(firstRuntime.storageOperations).toEqual([
@@ -72,10 +73,12 @@ test("cached route content and settings update only their own app and retain lea
       ]);
 
       // Act: exercise each existing numeric control through its React change event.
-      changeNumber(firstScope, "Time in seconds", "2");
-      changeNumber(firstScope, "Hint delay in seconds", "0.3");
-      changeNumber(firstScope, "Correct decrease", "2");
-      changeNumber(firstScope, "Wrong increase", "7");
+      await firstApp.within("Time in seconds").fill({ role: "textbox" }, "2");
+      await firstApp
+        .within("Hint delay in seconds")
+        .fill({ role: "textbox" }, "0.3");
+      await firstApp.within("Correct decrease").fill({ role: "textbox" }, "2");
+      await firstApp.within("Wrong increase").fill({ role: "textbox" }, "7");
 
       // Assert
       expect(firstGame.settings.timeLimitMs).toBe(2000);
@@ -83,25 +86,25 @@ test("cached route content and settings update only their own app and retain lea
       expect(firstGame.settings.kanaLikelyhoodCorrectDecrease).toBe(2);
       expect(firstGame.settings.kanaLikelyhoodWrongIncrease).toBe(7);
       expect(
-        firstScope
-          .querySelector<HTMLElement>(".kanas-to-type")!
+        firstApp
+          .getElement({ css: ".kanas-to-type" })
           .style.getPropertyValue("--hint-delay-ms"),
       ).toBe("300");
       expect(secondScope.innerHTML).toBe(secondMarkup);
 
       // Act
-      typeInput(firstScope, "KA");
-      pressEnter(firstScope);
-      typeInput(firstScope, "wrong");
-      typeInput(firstScope, "wrong ");
-      act(() => firstRuntime.advanceBy(100));
+      await firstApp.fill(typingInput, "KA");
+      await firstApp.keyboard(typingInput, "Enter");
+      await firstApp.fill(typingInput, "wrong");
+      await firstApp.fill(typingInput, "wrong ");
+      await client.update(() => firstRuntime.advanceBy(100));
 
       // Assert
       expect(firstGame.state.currentIdx).toBe(2);
       expect(firstGame.settings.kanaLikelyhood["か"]).toBe(5);
-      expect(firstScope.querySelectorAll(".cur .correct")).toHaveLength(1);
-      expect(firstScope.querySelectorAll(".cur .incorrect")).toHaveLength(1);
-      expect(firstScope.textContent).toContain("Time left: 1.90");
+      expect(firstApp.count({ css: ".cur .correct" })).toBe(1);
+      expect(firstApp.count({ css: ".cur .incorrect" })).toBe(1);
+      expect(firstApp.getText()).toContain("Time left: 1.90");
       expect(secondGame.state.currentInput).toBe("");
       expect(secondGame.state.currentIdx).toBe(0);
       expect(secondGame.settings.kanaLikelyhood).toEqual({});
@@ -111,15 +114,15 @@ test("cached route content and settings update only their own app and retain lea
       ]);
 
       // Act: navigating away cancels only this app's timer.
-      typeInput(secondScope, "ha");
-      render(<RouterProvider router={routes} path="/away" />);
+      await secondApp.fill(typingInput, "ha");
+      await render(<RouterProvider router={routes} path="/away" />);
 
       // Assert
       expect(firstRuntime.pendingTimerCount).toBe(0);
       expect(secondRuntime.pendingTimerCount).toBe(1);
 
       // Act
-      render();
+      await render();
 
       // Assert
       expect(firstGame.state.currentIdx).toBe(0);
@@ -127,22 +130,22 @@ test("cached route content and settings update only their own app and retain lea
       expect(firstGame.settings.kanaLikelyhood["か"]).toBe(5);
       expect(firstGame.settings.hintDelayMs).toBe(300);
       expect(firstGame.settings.timeLimitMs).toBe(2000);
-      expect(document.activeElement).toBe(
-        firstScope.querySelector("#kana-typer-input"),
-      );
+      expect(document.activeElement).toBe(firstApp.getElement(typingInput));
       expect(secondGame.state.currentInput).toBe("ha");
 
       // Act: selection, diacritics, learning reset and opt-out remain usable after remount.
-      await openSettings(firstScope);
-      clickCheckbox(firstScope, "Dakuten");
-      clickCheckbox(firstScope, "Handakuten");
-      clickCheckbox(firstScope, "あ, い, う, え, お");
-      click(
-        [...firstScope.querySelectorAll("button")].find(
-          (button) => button.textContent === "Reset kana kanaLikelyhood",
-        )!,
-      );
-      clickCheckbox(firstScope, "Save settings in localStorage");
+      await openSettings(firstApp);
+      await firstApp.click("Dakuten");
+      await firstApp.click({ role: "checkbox", name: "Handakuten" });
+      await firstApp.click({ role: "checkbox", name: "あ, い, う, え, お" });
+      await firstApp.click({
+        role: "button",
+        name: "Reset kana kanaLikelyhood",
+      });
+      await firstApp.click({
+        role: "checkbox",
+        name: "Save settings in localStorage",
+      });
 
       // Assert
       expect(firstGame.settings.dakuten).toBe(true);
@@ -155,7 +158,7 @@ test("cached route content and settings update only their own app and retain lea
       expect(secondGame.settings.dakuten).toBe(false);
       expect(secondGame.settings.enabledKanas).toEqual(["は"]);
     } finally {
-      client.unmount();
+      await client.unmount();
       first.dispose();
       second.dispose();
     }
@@ -163,12 +166,13 @@ test("cached route content and settings update only their own app and retain lea
     // Assert
     expect(firstRuntime.pendingTimerCount).toBe(0);
     expect(secondRuntime.pendingTimerCount).toBe(0);
-  });
-});
+  }),
+);
 
-test("timer notifications render scores and move local focus to reset and back, including Strict Mode remounts", async () => {
-  // Arrange
-  await runWithReactDom((client) => {
+test(
+  "timer notifications render scores and move local focus to reset and back, including Strict Mode remounts",
+  withTestClient(async (client) => {
+    // Arrange
     const runtime = createRuntimeFake(() => 0);
     const services = createAppServices(createWindowFake(), runtime);
     const game = services.get(KanaTyperGame);
@@ -183,135 +187,79 @@ test("timer notifications render scores and move local focus to reset and back, 
 
     try {
       // Act
-      client.render(page);
-      const input =
-        client.container.querySelector<HTMLInputElement>("#kana-typer-input")!;
+      await client.render(page);
+      const input = client.getElement(typingInput);
 
       // Assert
       expect(document.activeElement).toBe(input);
 
       // Act
-      typeInput(client.container, " A");
-      pressEnter(client.container);
-      typeInput(client.container, "wrong");
-      typeInput(client.container, "wrong ");
-      act(() => runtime.advanceBy(100));
+      await client.fill(typingInput, " A");
+      await client.keyboard(typingInput, "Enter");
+      await client.fill(typingInput, "wrong");
+      await client.fill(typingInput, "wrong ");
+      await client.update(() => runtime.advanceBy(100));
 
       // Assert
       expect(client.getText()).toContain("Time left: 0.40");
 
       // Act
-      act(() => runtime.advanceBy(400));
-      const reset = client.container.querySelector<HTMLButtonElement>(
-        "#kana-typer-reset-button",
-      )!;
+      await client.update(() => runtime.advanceBy(400));
+      const reset = { role: "button", name: "Reset" };
 
       // Assert
-      expect(input.disabled).toBe(true);
-      expect(document.activeElement).toBe(reset);
+      expect(input.hasAttribute("disabled")).toBe(true);
+      expect(document.activeElement).toBe(client.getElement(reset));
       expect(client.getText()).toContain("Correct: 1");
       expect(client.getText()).toContain("Incorrect: 1");
       expect(client.getText()).toContain("Kana/minute: 240.00");
       expect(runtime.pendingTimerCount).toBe(0);
 
       // Act
-      click(reset);
+      await client.click(reset);
 
       // Assert
-      expect(input.disabled).toBe(false);
-      expect(input.value).toBe("");
+      expect(input.hasAttribute("disabled")).toBe(false);
+      expect(client.getValue(typingInput)).toBe("");
       expect(document.activeElement).toBe(input);
       expect(game.state.allTypedKanas).toHaveLength(0);
       expect(game.settings.kanaLikelyhood["あ"]).toBe(9);
 
       // Act
-      typeInput(client.container, "a");
-      client.render(null);
+      await client.fill(typingInput, "a");
+      await client.render(null);
       const revision = game.__getRevision();
-      act(() => runtime.advanceBy(1000));
+      await client.update(() => runtime.advanceBy(1000));
 
       // Assert
       expect(runtime.pendingTimerCount).toBe(0);
       expect(game.__getRevision()).toBe(revision);
 
       // Act
-      client.render(page);
+      await client.render(page);
 
       // Assert
       expect(game.state.finished).toBe(false);
       expect(game.state.currentInput).toBe("");
       expect(game.settings.timeLimitMs).toBe(500);
       expect(game.settings.kanaLikelyhood["あ"]).toBe(9);
-      expect(document.activeElement).toBe(
-        client.container.querySelector("#kana-typer-input"),
-      );
+      expect(document.activeElement).toBe(client.getElement(typingInput));
     } finally {
-      client.unmount();
+      await client.unmount();
       services.dispose();
     }
-  });
-});
+  }),
+);
 
-async function openSettings(scope: Element): Promise<void> {
-  click(scope.querySelector(".dropdown-trigger")!);
+async function openSettings(app: TestScope) {
+  await app.click({ css: ".dropdown-trigger" });
 
-  await act(async () => {
+  await app.update(async () => {
     await Promise.all(
-      [...scope.querySelectorAll(".wdw")].flatMap((element) =>
-        element.getAnimations().map((animation) => animation.finished),
-      ),
+      app
+        .getElement({ css: ".wdw" })
+        .getAnimations()
+        .map((animation) => animation.finished),
     );
-  });
-}
-
-function click(element: Element): void {
-  expect(element).not.toBeNull();
-
-  act(() => {
-    element.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  });
-}
-
-function clickCheckbox(scope: Element, label: string): void {
-  const checkbox = [...scope.querySelectorAll(".checkbox-container")].find(
-    (element) => element.textContent?.replace(/^X/, "").trim() === label,
-  );
-  expect(checkbox).toBeDefined();
-
-  click(checkbox!);
-}
-
-function changeNumber(scope: Element, label: string, value: string): void {
-  const input = [...scope.querySelectorAll("input")].find(
-    (element) => element.parentElement?.textContent?.trim() === label,
-  );
-  expect(input).toBeDefined();
-
-  act(() => {
-    const setValue = Object.getOwnPropertyDescriptor(
-      window.HTMLInputElement.prototype,
-      "value",
-    )!.set!;
-    setValue.call(input, value);
-    input!.dispatchEvent(new window.Event("input", { bubbles: true }));
-  });
-}
-
-function typeInput(scope: Element, value: string): void {
-  const input = scope.querySelector<HTMLInputElement>("#kana-typer-input")!;
-
-  act(() => {
-    input.value = value;
-    input.dispatchEvent(new window.Event("input", { bubbles: true }));
-  });
-}
-
-function pressEnter(scope: Element): void {
-  act(() => {
-    scope
-      .querySelector("#kana-typer-input")!
-      .dispatchEvent(
-        new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-      );
   });
 }

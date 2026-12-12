@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createRuntimeFake } from "../../app/environment/RuntimeEnvironment.testing";
-import { act, StrictMode, type ReactNode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { AppRouter } from "./AppRouter";
 import { createAppServices } from "../../app/createAppServices";
 import {
@@ -8,16 +8,18 @@ import {
   type WindowFake,
 } from "../../app/environment/WindowLike.testing";
 import { ServiceProvider } from "../../app/services/ServiceProvider";
-import {
-  runWithReactDom,
-  type ReactDomTestClient,
-} from "../../testing/runWithReactDom.testing";
+import { runWithReactDom } from "../../testing/runWithReactDom.testing";
+import type { TestClient } from "../../testing/TestClient.testing";
 import { AddressBar } from "./AddressBar";
 import { createRouter } from "./createRouter";
 import { NavigationLayout } from "./NavigationLayout";
 import { Redirect } from "./Redirect";
 import { Link, type LinkProps } from "./Link";
 import { NavLink } from "./NavLink";
+
+const homeMenu = { role: "button", name: /^Home:/ };
+const japaneseMenu = { role: "button", name: /^Japanese:/ };
+const kanaMenu = { role: "button", name: /^Kana table:/ };
 
 // Arrange: runtime index redirects and unknown-URL fallback, not typed link validity.
 test.each([
@@ -44,9 +46,7 @@ test.each([
     await runWithApp(row.path, (app) => {
       // Assert
       expect(app.addressBar.path).toBe(row.expected);
-      expect(app.client.container.querySelector("main")?.textContent).toContain(
-        row.text,
-      );
+      expect(app.client.getText({ role: "main" })).toContain(row.text);
       expect(app.browser.history.length).toBe(1);
 
       if (row.path.includes("?")) {
@@ -66,10 +66,9 @@ test.each([
 
 test("original menu columns retain counts, generated links and settings", async () => {
   // Arrange
-  await runWithApp("/playground/home", (app) => {
-    const toggle =
-      app.client.container.querySelector<HTMLButtonElement>(".nav-menu-count")!;
-    const column = app.client.container.querySelector(".nav-menu-breadcrumb")!;
+  await runWithApp("/playground/home", async (app) => {
+    const toggle = app.client.getElement(homeMenu);
+    const column = app.client.getElement({ css: ".nav-menu-breadcrumb" });
     const sibling = column.querySelector<HTMLAnchorElement>(
       ".nav-menu-choices > a",
     )!;
@@ -85,7 +84,7 @@ test("original menu columns retain counts, generated links and settings", async 
     expect(sibling.tabIndex).toBe(-1);
 
     // Act
-    act(() => toggle.click());
+    await app.client.click(homeMenu);
 
     // Assert
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
@@ -96,15 +95,14 @@ test("original menu columns retain counts, generated links and settings", async 
     expect(sibling.tabIndex).toBe(0);
 
     // Act: opening a destination in another tab must not dismiss this list.
-    act(() =>
-      sibling.dispatchEvent(
-        new window.MouseEvent("click", {
-          bubbles: true,
-          cancelable: true,
-          button: 0,
-          ctrlKey: true,
-        }),
-      ),
+    await app.client.dispatch(
+      { role: "link", name: "Japanese" },
+      new window.MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        ctrlKey: true,
+      }),
     );
 
     // Assert
@@ -112,14 +110,12 @@ test("original menu columns retain counts, generated links and settings", async 
     expect(app.addressBar.path).toBe("/playground/home");
 
     // Act
-    act(() => sibling.click());
+    await app.client.click({ role: "link", name: "Japanese" });
 
     // Assert
     expect(app.addressBar.path).toBe("/playground/japanese/kana");
     expect(
-      app.client.container
-        .querySelector(".nav-menu-count")
-        ?.getAttribute("aria-expanded"),
+      app.client.getElement(japaneseMenu).getAttribute("aria-expanded"),
     ).toBe("false");
     expect(
       app.client.container.querySelector('[aria-current="page"]')?.textContent,
@@ -137,26 +133,18 @@ test("original menu columns retain counts, generated links and settings", async 
     ).toEqual(["2", "2"]);
 
     // Act
-    act(() =>
-      app.client.container
-        .querySelector<HTMLButtonElement>(".nav-menu-count")!
-        .click(),
-    );
-    act(() => app.browser.history.back());
+    await app.client.click(japaneseMenu);
+    await app.back();
 
     // Assert
-    expect(
-      app.client.container
-        .querySelector(".nav-menu-count")
-        ?.getAttribute("aria-expanded"),
-    ).toBe("false");
-    expect(app.addressBar.path).toBe("/playground/home");
-    expect(app.client.container.querySelector("main")?.textContent).toContain(
-      "Home page",
+    expect(app.client.getElement(homeMenu).getAttribute("aria-expanded")).toBe(
+      "false",
     );
+    expect(app.addressBar.path).toBe("/playground/home");
+    expect(app.client.getText({ role: "main" })).toContain("Home page");
 
     // Act: a level with no alternatives still shows its total, but no dead toggle.
-    act(() =>
+    await app.client.update(() =>
       app.addressBar.setUrl(
         app.router.playground.japanese.systems.verbs._createLink(),
       ),
@@ -175,11 +163,9 @@ test("original menu columns retain counts, generated links and settings", async 
 
 test("breadcrumb choices switch levels and dismiss with Escape, outside input or their trigger", async () => {
   // Arrange
-  await runWithApp("/playground/japanese/kana", (app) => {
-    const [rootToggle, pageToggle] =
-      app.client.container.querySelectorAll<HTMLButtonElement>(
-        ".nav-menu-count",
-      );
+  await runWithApp("/playground/japanese/kana", async (app) => {
+    const rootToggle = app.client.getElement(japaneseMenu);
+    const pageToggle = app.client.getElement(kanaMenu);
     const [, column] = app.client.container.querySelectorAll<HTMLDivElement>(
       ".nav-menu-breadcrumb",
     );
@@ -188,11 +174,9 @@ test("breadcrumb choices switch levels and dismiss with Escape, outside input or
     )!;
 
     // Act
-    act(() => rootToggle.click());
-    act(() => {
-      pageToggle.focus();
-      pageToggle.click();
-    });
+    await app.client.click(japaneseMenu);
+    await app.client.focus(kanaMenu);
+    await app.client.click(kanaMenu);
 
     // Assert
     expect(rootToggle.getAttribute("aria-expanded")).toBe("false");
@@ -203,16 +187,9 @@ test("breadcrumb choices switch levels and dismiss with Escape, outside input or
     expect(sibling.tabIndex).toBe(0);
 
     // Act
-    sibling.focus();
-    act(() =>
-      sibling.dispatchEvent(
-        new window.KeyboardEvent("keydown", {
-          key: "Escape",
-          bubbles: true,
-          cancelable: true,
-        }),
-      ),
-    );
+    const systems = { role: "link", name: "Systems" };
+    await app.client.focus(systems);
+    await app.client.keyboard(systems, "Escape");
 
     // Assert
     expect(sibling.parentElement?.getAttribute("aria-hidden")).toBe("true");
@@ -222,18 +199,17 @@ test("breadcrumb choices switch levels and dismiss with Escape, outside input or
     expect(app.addressBar.path).toBe("/playground/japanese/kana");
 
     // Act
-    act(() => pageToggle.click());
-    act(() => pageToggle.click());
+    await app.client.click(kanaMenu);
+    await app.client.click(kanaMenu);
 
     // Assert
     expect(pageToggle.getAttribute("aria-expanded")).toBe("false");
 
     // Act
-    act(() => rootToggle.click());
-    act(() =>
-      app.client.container
-        .querySelector("main")!
-        .dispatchEvent(new window.Event("pointerdown", { bubbles: true })),
+    await app.client.click(japaneseMenu);
+    await app.client.dispatch(
+      { role: "main" },
+      new window.Event("pointerdown", { bubbles: true }),
     );
 
     // Assert
@@ -242,11 +218,12 @@ test("breadcrumb choices switch levels and dismiss with Escape, outside input or
     // Arrange
     const outsideButton =
       app.client.container.ownerDocument.createElement("button");
+    outsideButton.textContent = "Outside";
     app.client.container.append(outsideButton);
 
     // Act
-    act(() => rootToggle.click());
-    act(() => outsideButton.focus());
+    await app.client.click(japaneseMenu);
+    await app.client.focus("Outside");
 
     // Assert
     expect(rootToggle.getAttribute("aria-expanded")).toBe("false");
@@ -258,19 +235,17 @@ test("breadcrumb choices switch levels and dismiss with Escape, outside input or
 
 test("breadcrumb text navigates on the first touch without opening its choices", async () => {
   // Arrange
-  await runWithApp("/playground/japanese/kana", (app) => {
-    const toggle =
-      app.client.container.querySelector<HTMLButtonElement>(".nav-menu-count")!;
+  await runWithApp("/playground/japanese/kana", async (app) => {
+    const toggle = app.client.getElement(japaneseMenu);
     const originalHistoryLength = app.browser.history.length;
 
     // Act
-    act(() => {
-      const ancestor = app.client.container.querySelector<HTMLAnchorElement>(
-        '.nav-menu-current > a[href="/playground/japanese"]',
-      )!;
-      ancestor.dispatchEvent(new window.Event("touchstart", { bubbles: true }));
-      ancestor.click();
-    });
+    const ancestor = { role: "link", name: "Japanese" };
+    await app.client.dispatch(
+      ancestor,
+      new window.Event("touchstart", { bubbles: true }),
+    );
+    await app.client.click(ancestor);
 
     // Assert: the ancestor navigates and its index redirect replaces that entry.
     expect(app.browser.history.length).toBe(originalHistoryLength + 1);
@@ -278,18 +253,9 @@ test("breadcrumb text navigates on the first touch without opening its choices",
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
     // Act: choosing the current page also dismisses the disclosure.
-    const pageToggle =
-      app.client.container.querySelectorAll<HTMLButtonElement>(
-        ".nav-menu-count",
-      )[1];
-    act(() => pageToggle.click());
-    act(() =>
-      app.client.container
-        .querySelector<HTMLAnchorElement>(
-          '.nav-menu-current > a[aria-current="page"]',
-        )!
-        .click(),
-    );
+    const pageToggle = app.client.getElement(kanaMenu);
+    await app.client.click(kanaMenu);
+    await app.client.click({ role: "link", name: "Kana table" });
 
     // Assert
     expect(pageToggle.getAttribute("aria-expanded")).toBe("false");
@@ -298,52 +264,50 @@ test("breadcrumb text navigates on the first touch without opening its choices",
 
 test("hover and count taps share a simple open or closed column state", async () => {
   // Arrange
-  await runWithApp("/playground/home", (app) => {
-    const column = app.client.container.querySelector(".nav-menu-breadcrumb")!;
-    const toggle = column.querySelector<HTMLButtonElement>(".nav-menu-count")!;
-    toggle.focus();
-    const enter = (pointerType: string) =>
-      column.dispatchEvent(
-        new window.PointerEvent("pointerover", {
-          pointerType,
-          bubbles: true,
-        }),
-      );
-    const leave = () =>
-      column.dispatchEvent(
-        new window.PointerEvent("pointerout", {
-          pointerType: "mouse",
-          bubbles: true,
-          relatedTarget: app.client.container.ownerDocument.body,
-        }),
-      );
+  await runWithApp("/playground/home", async (app) => {
+    const column = { css: ".nav-menu-breadcrumb" };
+    const toggle = app.client.getElement(homeMenu);
+    await app.client.focus(homeMenu);
 
     // Act
-    act(() => enter("touch"));
+    await app.client.dispatch(
+      column,
+      new window.PointerEvent("pointerover", {
+        pointerType: "touch",
+        bubbles: true,
+      }),
+    );
 
     // Assert
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
     // Act
-    act(() => enter("mouse"));
+    await app.client.hover(column);
 
     // Assert
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
 
     // Act
-    act(() => leave());
+    await app.client.dispatch(
+      column,
+      new window.PointerEvent("pointerout", {
+        pointerType: "mouse",
+        bubbles: true,
+        relatedTarget: document.body,
+      }),
+    );
 
     // Assert
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
     // Act
-    act(() => toggle.click());
+    await app.client.click(homeMenu);
 
     // Assert
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
 
     // Act
-    act(() => toggle.click());
+    await app.client.click(homeMenu);
 
     // Assert
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -401,17 +365,16 @@ test.each([
   },
 ])("Link preserves anchor behavior: $name", async (row) => {
   // Arrange
-  await runWithApp("/playground/home", (app) => {
+  await runWithApp("/playground/home", async (app) => {
     const props: LinkProps = {
       to: app.router.playground.japanese.kana._createLink(),
       ...row.props,
     };
-    app.client.render(
+    await app.client.render(
       <ServiceProvider services={app.services}>
         <Link {...props}>Destination</Link>
       </ServiceProvider>,
     );
-    const anchor = app.client.container.querySelector("a")!;
     let wasPrevented = false;
     const inspectThenCancelNativeNavigation = (event: Event) => {
       wasPrevented = event.defaultPrevented;
@@ -422,15 +385,14 @@ test.each([
 
     try {
       // Act
-      act(() =>
-        anchor.dispatchEvent(
-          new window.MouseEvent("click", {
-            bubbles: true,
-            cancelable: true,
-            button: 0,
-            ...row.event,
-          }),
-        ),
+      await app.client.dispatch(
+        "Destination",
+        new window.MouseEvent("click", {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          ...row.event,
+        }),
       );
 
       // Assert
@@ -446,9 +408,9 @@ test.each([
 
 test("Link respects a prevented custom click and does not stop propagation", async () => {
   // Arrange
-  await runWithApp("/playground/home", (app) => {
+  await runWithApp("/playground/home", async (app) => {
     let parentClicks = 0;
-    app.client.render(
+    await app.client.render(
       <ServiceProvider services={app.services}>
         <div onClick={() => parentClicks++}>
           <Link
@@ -462,13 +424,7 @@ test("Link respects a prevented custom click and does not stop propagation", asy
     );
 
     // Act
-    act(() =>
-      app.client.container
-        .querySelector("a")!
-        .dispatchEvent(
-          new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-        ),
-    );
+    await app.client.click("Prevented");
 
     // Assert
     expect(app.addressBar.path).toBe("/playground/home");
@@ -478,9 +434,9 @@ test("Link respects a prevented custom click and does not stop propagation", asy
 
 test("active links use path boundaries and exact aria-current, not bare prefixes", async () => {
   // Arrange
-  await runWithApp("/playground/japaneseExtra", (app) => {
+  await runWithApp("/playground/japaneseExtra", async (app) => {
     let isActive = false;
-    app.client.render(
+    await app.client.render(
       <ServiceProvider services={app.services}>
         <NavLink
           to={app.router.playground.japanese._createLink()}
@@ -499,7 +455,9 @@ test("active links use path boundaries and exact aria-current, not bare prefixes
     expect(isActive).toBe(false);
 
     // Act
-    act(() => app.addressBar.setUrl("/playground/japanese/kana?x=1#part"));
+    await app.client.update(() =>
+      app.addressBar.setUrl("/playground/japanese/kana?x=1#part"),
+    );
 
     // Assert
     expect(isActive).toBe(true);
@@ -511,8 +469,8 @@ test("active links use path boundaries and exact aria-current, not bare prefixes
 
 test("first touch can reveal a breadcrumb without navigating; later click follows it", async () => {
   // Arrange
-  await runWithApp("/playground/home", (app) => {
-    app.client.render(
+  await runWithApp("/playground/home", async (app) => {
+    await app.client.render(
       <ServiceProvider services={app.services}>
         <Link
           to={app.router.playground.japanese.kana._createLink()}
@@ -522,37 +480,27 @@ test("first touch can reveal a breadcrumb without navigating; later click follow
         </Link>
       </ServiceProvider>,
     );
-    const anchor = app.client.container.querySelector("a")!;
 
     // Act
-    act(() => {
-      anchor.dispatchEvent(new window.Event("touchstart", { bubbles: true }));
-      anchor.dispatchEvent(
-        new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-      );
-    });
+    await app.client.dispatch(
+      "Touch",
+      new window.Event("touchstart", { bubbles: true }),
+    );
+    await app.client.click("Touch");
 
     // Assert
     expect(app.addressBar.path).toBe("/playground/home");
 
     // Act
-    app.runtime.advanceBy(99);
-    act(() =>
-      anchor.dispatchEvent(
-        new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-      ),
-    );
+    await app.advanceBy(99);
+    await app.client.click("Touch");
 
     // Assert
     expect(app.addressBar.path).toBe("/playground/home");
 
     // Act
-    app.runtime.advanceBy(1);
-    act(() =>
-      anchor.dispatchEvent(
-        new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-      ),
-    );
+    await app.advanceBy(1);
+    await app.client.click("Touch");
 
     // Assert
     expect(app.addressBar.path).toBe("/playground/japanese/kana");
@@ -561,11 +509,11 @@ test("first touch can reveal a breadcrumb without navigating; later click follow
 
 test("scroll restoration distinguishes entries, fresh revisits, replace and fragments", async () => {
   // Arrange
-  await runWithApp("/playground/home", (app) => {
+  await runWithApp("/playground/home", async (app) => {
     const initialEntryId = app.addressBar.__getNavigation().entryId;
 
     // Act
-    act(() => {
+    await app.client.update(() => {
       app.browser.scrollTo(0, 120);
       app.addressBar.setUrl("/playground/japanese/kana");
     });
@@ -574,7 +522,7 @@ test("scroll restoration distinguishes entries, fresh revisits, replace and frag
     expect(app.browser.scrollY).toBe(0);
 
     // Act
-    act(() => {
+    await app.client.update(() => {
       app.browser.scrollTo(0, 450);
       app.addressBar.setUrl("/playground/home");
     });
@@ -584,26 +532,28 @@ test("scroll restoration distinguishes entries, fresh revisits, replace and frag
     expect(app.browser.scrollY).toBe(0);
 
     // Act
-    act(() => app.browser.history.back());
+    await app.back();
 
     // Assert
     expect(app.browser.scrollY).toBe(450);
 
     // Act
-    act(() => app.browser.history.back());
+    await app.back();
 
     // Assert
     expect(app.addressBar.__getNavigation().entryId).toBe(initialEntryId);
     expect(app.browser.scrollY).toBe(120);
 
     // Act
-    act(() => app.addressBar.setUrl("/playground/japanese/kana#lesson"));
+    await app.client.update(() =>
+      app.addressBar.setUrl("/playground/japanese/kana#lesson"),
+    );
 
     // Assert
     expect(app.browser.scrollY).toBe(888);
 
     // Act
-    act(() =>
+    await app.client.update(() =>
       app.addressBar.setUrl("/playground/japanese/kana#missing", "replace"),
     );
 
@@ -612,7 +562,7 @@ test("scroll restoration distinguishes entries, fresh revisits, replace and frag
     expect(app.browser.history.scrollRestoration).toBe("manual");
 
     // Act
-    app.client.unmount();
+    await app.client.unmount();
 
     // Assert
     expect(app.browser.history.scrollRestoration).toBe("auto");
@@ -629,8 +579,8 @@ test("independent app trees do not share navigation or scroll records", async ()
   const router = createTestRouter();
 
   try {
-    await runWithReactDom((client) => {
-      client.render(
+    await runWithReactDom(async (client) => {
+      await client.render(
         <>
           <ServiceProvider services={first}>
             <AppRouter router={router} />
@@ -642,7 +592,7 @@ test("independent app trees do not share navigation or scroll records", async ()
       );
 
       // Act
-      act(() => {
+      await client.update(() => {
         firstBrowser.scrollTo(0, 99);
         first
           .get(AddressBar)
@@ -669,12 +619,13 @@ async function runWithApp(
   path: string,
   run: (app: {
     browser: WindowFake;
-    runtime: ReturnType<typeof createRuntimeFake>;
     addressBar: AddressBar;
     services: ReturnType<typeof createAppServices>;
     router: ReturnType<typeof createTestRouter>;
-    client: ReactDomTestClient;
-  }) => void,
+    client: TestClient;
+    back: () => Promise<void>;
+    advanceBy: (ms: number) => Promise<void>;
+  }) => void | Promise<void>,
 ): Promise<void> {
   const browser = createWindowFake(path);
   const runtime = createRuntimeFake();
@@ -682,21 +633,22 @@ async function runWithApp(
   const router = createTestRouter();
 
   try {
-    await runWithReactDom((client) => {
+    await runWithReactDom(async (client) => {
       browser.document.getElementById = (id) =>
         client.container.ownerDocument.getElementById(id)
           ? { scrollIntoView: () => browser.scrollTo(0, 888) }
           : null;
-      client.render(
+      await client.render(
         <StrictMode>
           <ServiceProvider services={services}>
             <AppRouter router={router} />
           </ServiceProvider>
         </StrictMode>,
       );
-      run({
+      await run({
+        back: () => client.update(() => browser.history.back()),
+        advanceBy: (ms) => client.update(() => runtime.advanceBy(ms)),
         browser,
-        runtime,
         services,
         router,
         client,

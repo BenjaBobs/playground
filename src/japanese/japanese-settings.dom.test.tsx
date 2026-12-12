@@ -1,12 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntimeFake } from "../app/environment/RuntimeEnvironment.testing";
-import { act } from "react";
 import { createAppServices } from "../app/createAppServices";
 import { createWindowFake } from "../app/environment/WindowLike.testing";
 import { ServiceProvider } from "../app/services/ServiceProvider";
 import { RouterProvider } from "../navigation/system/active-route";
 import { createRouter } from "../navigation/system/createRouter";
-import { runWithReactDom } from "../testing/runWithReactDom.testing";
+import { withTestClient } from "../testing/runWithReactDom.testing";
 import { JapaneseSettingsCard } from "./JapaneseSettingsCard";
 import { JapaneseSettings } from "./japanese-settings";
 import { KanaTablePage } from "./kana-table/KanaTable";
@@ -15,9 +14,10 @@ import { VerbsOverview } from "./systems/verbs/VerbsOverview";
 import { VerbPresentForm } from "./systems/verbs/forms/VerbPresentForm";
 import { VerbTeForm } from "./systems/verbs/forms/VerbTeForm";
 
-test("controls and all cached page readers update within their own app scope", async () => {
-  // Arrange
-  await runWithReactDom((client) => {
+test(
+  "controls and all cached page readers update within their own app scope",
+  withTestClient(async (client) => {
+    // Arrange
     const first = createAppServices(createWindowFake(), createRuntimeFake());
     const second = createAppServices(createWindowFake(), createRuntimeFake());
     const firstSettings = first.get(JapaneseSettings);
@@ -47,7 +47,7 @@ test("controls and all cached page readers update within their own app scope", a
 
     try {
       // Act: both providers receive the exact same route and page elements.
-      client.render(
+      await client.render(
         <>
           <div data-scope="first">
             <ServiceProvider services={first}>{sharedRoute}</ServiceProvider>
@@ -57,12 +57,10 @@ test("controls and all cached page readers update within their own app scope", a
           </div>
         </>,
       );
-      const firstScope = client.container.querySelector(
-        '[data-scope="first"]',
-      )!;
-      const secondScope = client.container.querySelector(
-        '[data-scope="second"]',
-      )!;
+      const firstApp = client.within({ css: '[data-scope="first"]' });
+      const secondApp = client.within({ css: '[data-scope="second"]' });
+      const firstScope = firstApp.getElement();
+      const secondScope = secondApp.getElement();
       const originalSecondMarkup = secondScope.innerHTML;
 
       // Assert
@@ -74,7 +72,9 @@ test("controls and all cached page readers update within their own app scope", a
         "Casual",
         "Keigo",
       ])
-        expect(isChecked(firstScope, label)).toBe(true);
+        expect(firstApp.isChecked({ role: "checkbox", name: label })).toBe(
+          true,
+        );
 
       expect(getKanaTable(firstScope).classList.contains("no-hiragana")).toBe(
         false,
@@ -93,11 +93,13 @@ test("controls and all cached page readers update within their own app scope", a
       );
 
       // Act
-      togglePreference(firstScope, "Hiragana");
+      await firstApp.click({ role: "checkbox", name: "Hiragana" });
 
       // Assert
       expect(firstSettings.hiragana).toBe(false);
-      expect(isChecked(firstScope, "Hiragana")).toBe(false);
+      expect(firstApp.isChecked({ role: "checkbox", name: "Hiragana" })).toBe(
+        false,
+      );
       expect(getKanaTable(firstScope).classList.contains("no-hiragana")).toBe(
         true,
       );
@@ -115,7 +117,7 @@ test("controls and all cached page readers update within their own app scope", a
       );
 
       // Act
-      togglePreference(firstScope, "Japanese");
+      await firstApp.click({ role: "checkbox", name: "Japanese" });
 
       // Assert
       expect(firstSettings.japanese).toBe(false);
@@ -133,8 +135,8 @@ test("controls and all cached page readers update within their own app scope", a
       );
 
       // Act
-      togglePreference(firstScope, "Katakana");
-      togglePreference(firstScope, "Romaji");
+      await firstApp.click({ role: "checkbox", name: "Katakana" });
+      await firstApp.click({ role: "checkbox", name: "Romaji" });
 
       // Assert
       expect(firstSettings.katakana).toBe(false);
@@ -151,10 +153,10 @@ test("controls and all cached page readers update within their own app scope", a
       expect(getCell(firstScope, "te", 0, 1, 2).textContent).toBe("");
 
       // Act: restore scripts to distinguish the casual/keigo controls.
-      togglePreference(firstScope, "Hiragana");
-      togglePreference(firstScope, "Japanese");
-      togglePreference(firstScope, "Romaji");
-      togglePreference(firstScope, "Casual");
+      await firstApp.click({ role: "checkbox", name: "Hiragana" });
+      await firstApp.click({ role: "checkbox", name: "Japanese" });
+      await firstApp.click({ role: "checkbox", name: "Romaji" });
+      await firstApp.click({ role: "checkbox", name: "Casual" });
 
       // Assert
       expect(firstSettings.casual).toBe(false);
@@ -172,7 +174,7 @@ test("controls and all cached page readers update within their own app scope", a
       );
 
       // Act
-      togglePreference(firstScope, "Keigo");
+      await firstApp.click({ role: "checkbox", name: "Keigo" });
 
       // Assert
       expect(firstSettings.keigo).toBe(false);
@@ -180,7 +182,7 @@ test("controls and all cached page readers update within their own app scope", a
       expect(getCell(firstScope, "verbs", 1, 1, 1).textContent).toBe("");
 
       // Act: casual content remains independently available without keigo.
-      togglePreference(firstScope, "Casual");
+      await firstApp.click({ role: "checkbox", name: "Casual" });
 
       // Assert
       expect(getCell(firstScope, "adjectives", 2, 1, 1).textContent).toContain(
@@ -203,12 +205,14 @@ test("controls and all cached page readers update within their own app scope", a
       expect(secondSettings.keigo).toBe(true);
 
       // Act: a service change also reaches the cached controls and pages directly.
-      act(() => {
+      await client.update(() => {
         secondSettings.romaji = false;
       });
 
       // Assert
-      expect(isChecked(secondScope, "Romaji")).toBe(false);
+      expect(secondApp.isChecked({ role: "checkbox", name: "Romaji" })).toBe(
+        false,
+      );
       expect(getKanaTable(secondScope).classList.contains("no-romaji")).toBe(
         true,
       );
@@ -221,48 +225,27 @@ test("controls and all cached page readers update within their own app scope", a
       expect(firstSettings.romaji).toBe(true);
 
       // Act: remounting pages keeps the existing app's preferences.
-      client.render(null);
-      client.render(
+      await client.render(null);
+      await client.render(
         <ServiceProvider services={first}>{sharedPages}</ServiceProvider>,
       );
 
       // Assert
-      expect(isChecked(client.container, "Katakana")).toBe(false);
-      expect(isChecked(client.container, "Casual")).toBe(true);
-      expect(isChecked(client.container, "Keigo")).toBe(false);
+      expect(client.isChecked({ role: "checkbox", name: "Katakana" })).toBe(
+        false,
+      );
+      expect(client.isChecked({ role: "checkbox", name: "Casual" })).toBe(true);
+      expect(client.isChecked({ role: "checkbox", name: "Keigo" })).toBe(false);
       expect(
         getKanaTable(client.container).classList.contains("no-katakana"),
       ).toBe(true);
     } finally {
-      client.unmount();
+      await client.unmount();
       first.dispose();
       second.dispose();
     }
-  });
-});
-
-function getCheckbox(scope: Element, label: string): Element {
-  const control = [...scope.querySelectorAll(".checkbox-container")].find(
-    (element) => element.textContent?.replace(/^X/, "").trim() === label,
-  );
-  expect(control).toBeDefined();
-
-  return control!;
-}
-
-function isChecked(scope: Element, label: string): boolean {
-  return (
-    getCheckbox(scope, label).querySelector(".checkbox")?.textContent === "X"
-  );
-}
-
-function togglePreference(scope: Element, label: string): void {
-  act(() =>
-    getCheckbox(scope, label).dispatchEvent(
-      new window.MouseEvent("click", { bubbles: true }),
-    ),
-  );
-}
+  }),
+);
 
 function getKanaTable(scope: Element): Element {
   const table = scope.querySelector('[data-page="kana"] .kana-table');

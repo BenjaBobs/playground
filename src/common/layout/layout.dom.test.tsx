@@ -1,21 +1,22 @@
 import { expect, test } from "bun:test";
 import { act, createRef } from "react";
-import { runWithReactDom } from "@src/testing/runWithReactDom.testing";
+import { withTestClient } from "@src/testing/runWithReactDom.testing";
 import { Flex } from "../flex/flex";
 import { Grid, GridItem } from "../grid/Grid";
 import { Stack } from "../stack/Stack";
 
-test("primitives forward div refs, attributes and events and remove stale responsive values on rerender", async () => {
-  // Arrange
-  const flexRef = createRef<HTMLDivElement>();
-  const gridRef = createRef<HTMLDivElement>();
-  const itemRef = createRef<HTMLDivElement>();
-  const stackRef = createRef<HTMLDivElement>();
-  let keyPresses = 0;
+test(
+  "primitives forward div refs, attributes and events and remove stale responsive values on rerender",
+  withTestClient(async (client) => {
+    // Arrange
+    const flexRef = createRef<HTMLDivElement>();
+    const gridRef = createRef<HTMLDivElement>();
+    const itemRef = createRef<HTMLDivElement>();
+    const stackRef = createRef<HTMLDivElement>();
+    let keyPresses = 0;
 
-  await runWithReactDom((client) => {
     // Act
-    client.render(
+    await client.render(
       <Flex
         ref={flexRef}
         id="outer"
@@ -78,7 +79,7 @@ test("primitives forward div refs, attributes and events and remove stale respon
     const originalElement = flexRef.current;
 
     // Act
-    client.render(
+    await client.render(
       <Flex ref={flexRef} direction:md="row">
         Updated
       </Flex>,
@@ -100,9 +101,9 @@ test("primitives forward div refs, attributes and events and remove stale respon
     expect(client.getText()).toBe("Updated");
 
     // Act
-    client.unmount();
+    await client.unmount();
 
     // Assert
     expect(flexRef.current).toBeNull();
-  });
-});
+  }),
+);

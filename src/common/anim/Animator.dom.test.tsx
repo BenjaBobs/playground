@@ -36,8 +36,8 @@ test("animation setup, clocks and cleanup are scoped across Strict Mode and remo
 
   try {
     await runWithReactDom(async (client) => {
-      function render(shouldShowFirst: boolean) {
-        client.render(
+      async function render(shouldShowFirst: boolean) {
+        await client.render(
           <StrictMode>
             {shouldShowFirst && (
               <ServiceProvider services={first}>
@@ -60,7 +60,7 @@ test("animation setup, clocks and cleanup are scoped across Strict Mode and remo
       }
 
       // Act
-      render(true);
+      await render(true);
       const firstScope = client.container.querySelector(
         '[data-scope="first"]',
       )!;
@@ -104,7 +104,7 @@ test("animation setup, clocks and cleanup are scoped across Strict Mode and remo
 
       // Act
       act(() => firstScope.querySelector("button")!.click());
-      render(false);
+      await render(false);
       act(() => secondRuntime.advanceBy(10));
 
       // Assert
@@ -121,7 +121,7 @@ test("animation setup, clocks and cleanup are scoped across Strict Mode and remo
       expect(secondScope.querySelector("button")!.textContent).toBe("Play");
 
       // Act
-      render(true);
+      await render(true);
       const remountedScope = client.container.querySelector(
         '[data-scope="first"]',
       )!;
@@ -131,7 +131,7 @@ test("animation setup, clocks and cleanup are scoped across Strict Mode and remo
 
       // Act
       act(() => remountedScope.querySelector("button")!.click());
-      client.unmount();
+      await client.unmount();
       await Promise.resolve();
 
       // Assert

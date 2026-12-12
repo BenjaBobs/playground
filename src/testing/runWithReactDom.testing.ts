@@ -1,18 +1,20 @@
 import { Window } from "happy-dom";
-import { act, type ReactNode } from "react";
+import { act } from "react";
 import type { Root } from "react-dom/client";
+import { TestClient } from "./TestClient.testing";
 
-export type ReactDomTestClient = {
-  readonly container: HTMLDivElement;
-  render: (tree: ReactNode) => void;
-  unmount: () => void;
-  getText: () => string | null;
-};
+type TestBody<Args extends unknown[] = []> = (
+  client: TestClient,
+  ...args: Args
+) => void | Promise<void>;
+
+/** Defer window creation until the runner invokes the test, not during discovery. */
+export function withTestClient<Args extends unknown[]>(run: TestBody<Args>) {
+  return (...args: Args) => runWithReactDom((client) => run(client, ...args));
+}
 
 /** Owns a test root and temporary browser globals. Calls must be sequential, not nested. */
-export async function runWithReactDom(
-  run: (client: ReactDomTestClient) => void | Promise<void>,
-): Promise<void> {
+export async function runWithReactDom(run: TestBody): Promise<void> {
   const window = new Window({ url: "http://localhost/" });
   const document = window.document as unknown as Document;
   const container = document.createElement("div");
@@ -25,12 +27,12 @@ export async function runWithReactDom(
   }));
 
   let root: Root | undefined;
-  const unmount = () => {
+  const unmount = async () => {
     const currentRoot = root;
     if (!currentRoot) return;
 
     root = undefined;
-    act(() => currentRoot.unmount());
+    await act(async () => currentRoot.unmount());
   };
 
   try {
@@ -42,17 +44,18 @@ export async function runWithReactDom(
     const { createRoot } = await import("react-dom/client");
     const clientRoot = createRoot(container);
     root = clientRoot;
-    await run({
-      container,
-      render: (tree) => {
-        act(() => clientRoot.render(tree));
-      },
-      unmount,
-      getText: () => container.textContent,
-    });
+    await run(
+      new TestClient(
+        container,
+        async (tree) => {
+          await act(async () => clientRoot.render(tree));
+        },
+        unmount,
+      ),
+    );
   } finally {
     try {
-      unmount();
+      await unmount();
     } finally {
       try {
         await window.happyDOM.close();

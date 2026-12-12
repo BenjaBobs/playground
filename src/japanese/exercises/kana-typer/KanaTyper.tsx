@@ -214,7 +214,7 @@ function KanaTyperSettings() {
                   settings.enabledKanas.includes(kana),
                 )}
               >
-                <div>{kanas.join(", ")}</div>
+                {kanas.join(", ")}
               </CheckBox>
             ))}
           </Flex>

@@ -23,9 +23,9 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
   );
 
   try {
-    await runWithReactDom((client) => {
-      function render(shouldShowFirst: boolean) {
-        client.render(
+    await runWithReactDom(async (client) => {
+      async function render(shouldShowFirst: boolean) {
+        await client.render(
           <StrictMode>
             {shouldShowFirst && (
               <ServiceProvider services={first}>
@@ -40,7 +40,7 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
       }
 
       // Act
-      render(true);
+      await render(true);
 
       // Assert
       expect(client.getText()).toBe("baselg");
@@ -55,7 +55,7 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
 
       // Act
       act(() => secondBrowser.resizeTo(768));
-      render(false);
+      await render(false);
       act(() => firstBrowser.resizeTo(600));
 
       // Assert
@@ -64,14 +64,14 @@ test("viewport subscriptions stay scoped through resize, unmount and Strict Mode
       expect(secondBrowser.getListenerCount()).toBe(2);
 
       // Act
-      render(true);
+      await render(true);
 
       // Assert
       expect(client.getText()).toBe("basemd");
       expect(firstBrowser.getListenerCount()).toBe(2);
 
       // Act
-      client.unmount();
+      await client.unmount();
 
       // Assert
       expect(firstBrowser.getListenerCount()).toBe(0);

@@ -1,11 +1,12 @@
 import { expect, spyOn, test } from "bun:test";
 import { act, StrictMode, useLayoutEffect } from "react";
-import { runWithReactDom } from "../testing/runWithReactDom.testing";
+import { withTestClient } from "../testing/runWithReactDom.testing";
 import { NotifyingClass, type NotificationSelector } from "./NotifyingClass";
 import { useNotifyRerender } from "./useNotifyRerender";
 
-test("multiple consumers update independently and unsubscribe on unmount", async () => {
-  await runWithReactDom((client) => {
+test(
+  "multiple consumers update independently and unsubscribe on unmount",
+  withTestClient(async (client) => {
     // Arrange
     const first = new State();
     const second = new State();
@@ -15,7 +16,7 @@ test("multiple consumers update independently and unsubscribe on unmount", async
 
     const renderCounts = [0, 0, 0];
 
-    client.render(
+    await client.render(
       <>
         <ReadState state={first} onRender={() => renderCounts[0]++} />
         <ReadState state={first} onRender={() => renderCounts[1]++} />
@@ -37,7 +38,7 @@ test("multiple consumers update independently and unsubscribe on unmount", async
     expect(second.__getRevision()).toBe(0);
 
     // Act
-    client.unmount();
+    await client.unmount();
     act(() => {
       first.publish();
       second.publish();
@@ -47,11 +48,12 @@ test("multiple consumers update independently and unsubscribe on unmount", async
     expect(renderCounts).toEqual([2, 2, 1]);
     expect(firstSubscriptionCounts.activeCount).toBe(0);
     expect(secondSubscriptionCounts.activeCount).toBe(0);
-  });
-});
+  }),
+);
 
-test("selected snapshots stay stable for NaN and detect signed zero and shorter arrays", async () => {
-  await runWithReactDom((client) => {
+test(
+  "selected snapshots stay stable for NaN and detect signed zero and shorter arrays",
+  withTestClient(async (client) => {
     // Arrange
     const state = new State();
     state.values = [NaN, 0];
@@ -59,7 +61,7 @@ test("selected snapshots stay stable for NaN and detect signed zero and shorter 
     let renderCount = 0;
     const selectValues = (notifier: State) => notifier.values;
 
-    client.render(
+    await client.render(
       <ReadState
         state={state}
         selectValues={selectValues}
@@ -108,11 +110,12 @@ test("selected snapshots stay stable for NaN and detect signed zero and shorter 
 
     // Assert
     expect(renderCount).toBe(4);
-  });
-});
+  }),
+);
 
-test("replacing the notifier reads the new instance even at the same revision", async () => {
-  await runWithReactDom((client) => {
+test(
+  "replacing the notifier reads the new instance even at the same revision",
+  withTestClient(async (client) => {
     // Arrange
     const first = new State();
     const second = new State();
@@ -126,7 +129,7 @@ test("replacing the notifier reads the new instance even at the same revision", 
     let renderCount = 0;
     const recordRender = () => renderCount++;
 
-    client.render(
+    await client.render(
       <ReadState
         state={first}
         selectValues={selectValues}
@@ -135,7 +138,7 @@ test("replacing the notifier reads the new instance even at the same revision", 
     );
 
     // Act
-    client.render(
+    await client.render(
       <ReadState
         state={second}
         selectValues={selectValues}
@@ -168,11 +171,12 @@ test("replacing the notifier reads the new instance even at the same revision", 
 
     // Assert
     expect(client.getText()).toBe("4");
-  });
-});
+  }),
+);
 
-test("inline selectors use current props without stale closures or resubscribing", async () => {
-  await runWithReactDom((client) => {
+test(
+  "inline selectors use current props without stale closures or resubscribing",
+  withTestClient(async (client) => {
     // Arrange
     const state = new State();
     state.value = 1;
@@ -188,10 +192,10 @@ test("inline selectors use current props without stale closures or resubscribing
       return <span>{state[props.field]}</span>;
     }
 
-    client.render(<Selected field="value" />);
+    await client.render(<Selected field="value" />);
 
     // Act
-    client.render(<Selected field="other" />);
+    await client.render(<Selected field="other" />);
 
     // Assert
     expect(client.getText()).toBe("2");
@@ -218,11 +222,12 @@ test("inline selectors use current props without stale closures or resubscribing
     expect(client.getText()).toBe("3");
     expect(renderCount).toBe(renderCountBeforePublication + 1);
     expect(subscriptionCounts.startCount).toBe(1);
-  });
-});
+  }),
+);
 
-test("consumers of the same notifier keep separate selection caches", async () => {
-  await runWithReactDom((client) => {
+test(
+  "consumers of the same notifier keep separate selection caches",
+  withTestClient(async (client) => {
     // Arrange
     const state = new State();
 
@@ -235,7 +240,7 @@ test("consumers of the same notifier keep separate selection caches", async () =
       return <span>{state[props.field]}</span>;
     }
 
-    client.render(
+    await client.render(
       <>
         <ReadField field="value" />
         <ReadField field="other" />
@@ -261,11 +266,12 @@ test("consumers of the same notifier keep separate selection caches", async () =
     // Assert
     expect(renderCounts).toEqual({ value: 2, other: 2 });
     expect(client.getText()).toBe("12");
-  });
-});
+  }),
+);
 
-test("switches between selected and whole-instance subscriptions", async () => {
-  await runWithReactDom((client) => {
+test(
+  "switches between selected and whole-instance subscriptions",
+  withTestClient(async (client) => {
     // Arrange
     const state = new State();
 
@@ -273,7 +279,7 @@ test("switches between selected and whole-instance subscriptions", async () => {
     let renderCount = 0;
     const recordRender = () => renderCount++;
 
-    client.render(
+    await client.render(
       <ReadState
         state={state}
         selectValues={selectNoValues}
@@ -288,7 +294,7 @@ test("switches between selected and whole-instance subscriptions", async () => {
     expect(renderCount).toBe(1);
 
     // Act
-    client.render(<ReadState state={state} onRender={recordRender} />);
+    await client.render(<ReadState state={state} onRender={recordRender} />);
     const renderCountBeforeWholePublication = renderCount;
     act(() => state.publish());
 
@@ -296,7 +302,7 @@ test("switches between selected and whole-instance subscriptions", async () => {
     expect(renderCount).toBe(renderCountBeforeWholePublication + 1);
 
     // Act
-    client.render(
+    await client.render(
       <ReadState
         state={state}
         selectValues={selectNoValues}
@@ -308,82 +314,79 @@ test("switches between selected and whole-instance subscriptions", async () => {
 
     // Assert
     expect(renderCount).toBe(renderCountBeforeSelectedPublication);
-  });
-});
-
-test.each([false, true])(
-  "catches changes between render and passive subscription (selected: %s)",
-  async (shouldSelectValue) => {
-    await runWithReactDom((client) => {
-      // Arrange
-      const state = new State();
-      const renderedValues: number[] = [];
-      const subscriptionCounts = trackSubscriptions(state);
-
-      function PublishOnMount() {
-        useLayoutEffect(() => {
-          expect(subscriptionCounts.activeCount).toBe(0);
-
-          state.value = 1;
-          state.publish();
-        }, []);
-
-        return null;
-      }
-
-      // Act
-      client.render(
-        <>
-          <ReadState
-            state={state}
-            selectValues={
-              shouldSelectValue ? (notifier) => [notifier.value] : undefined
-            }
-            onRender={() => renderedValues.push(state.value)}
-          />
-          <PublishOnMount />
-        </>,
-      );
-
-      // Assert
-      expect(renderedValues[0]).toBe(0);
-      expect(renderedValues[renderedValues.length - 1]).toBe(1);
-      expect(client.getText()).toBe("1");
-    });
-  },
+  }),
 );
 
 test.each([false, true])(
-  "catches a publication during subscription setup (selected: %s)",
-  async (shouldSelectValue) => {
-    await runWithReactDom((client) => {
-      // Arrange
-      const state = new State();
-      const subscriptionCounts = trackSubscriptions(state, () => {
+  "catches changes between render and passive subscription (selected: %s)",
+  withTestClient(async (client, shouldSelectValue) => {
+    // Arrange
+    const state = new State();
+    const renderedValues: number[] = [];
+    const subscriptionCounts = trackSubscriptions(state);
+
+    function PublishOnMount() {
+      useLayoutEffect(() => {
+        expect(subscriptionCounts.activeCount).toBe(0);
+
         state.value = 1;
         state.publish();
-      });
+      }, []);
 
-      // Act
-      client.render(
+      return null;
+    }
+
+    // Act
+    await client.render(
+      <>
         <ReadState
           state={state}
           selectValues={
             shouldSelectValue ? (notifier) => [notifier.value] : undefined
           }
-        />,
-      );
+          onRender={() => renderedValues.push(state.value)}
+        />
+        <PublishOnMount />
+      </>,
+    );
 
-      // Assert
-      expect(client.getText()).toBe("1");
-      expect(subscriptionCounts.startCount).toBe(1);
-      expect(subscriptionCounts.activeCount).toBe(1);
-    });
-  },
+    // Assert
+    expect(renderedValues[0]).toBe(0);
+    expect(renderedValues[renderedValues.length - 1]).toBe(1);
+    expect(client.getText()).toBe("1");
+  }),
 );
 
-test("StrictMode replays effects without leaking or losing subscriptions", async () => {
-  await runWithReactDom((client) => {
+test.each([false, true])(
+  "catches a publication during subscription setup (selected: %s)",
+  withTestClient(async (client, shouldSelectValue) => {
+    // Arrange
+    const state = new State();
+    const subscriptionCounts = trackSubscriptions(state, () => {
+      state.value = 1;
+      state.publish();
+    });
+
+    // Act
+    await client.render(
+      <ReadState
+        state={state}
+        selectValues={
+          shouldSelectValue ? (notifier) => [notifier.value] : undefined
+        }
+      />,
+    );
+
+    // Assert
+    expect(client.getText()).toBe("1");
+    expect(subscriptionCounts.startCount).toBe(1);
+    expect(subscriptionCounts.activeCount).toBe(1);
+  }),
+);
+
+test(
+  "StrictMode replays effects without leaking or losing subscriptions",
+  withTestClient(async (client) => {
     // Arrange
     const state = new State();
     const subscriptionCounts = trackSubscriptions(state);
@@ -404,7 +407,7 @@ test("StrictMode replays effects without leaking or losing subscriptions", async
     }
 
     // Act
-    client.render(
+    await client.render(
       <StrictMode>
         <Probe />
       </StrictMode>,
@@ -427,14 +430,14 @@ test("StrictMode replays effects without leaking or losing subscriptions", async
     expect(subscriptionCounts.activeCount).toBe(1);
 
     // Act
-    client.unmount();
+    await client.unmount();
 
     // Assert
     expect(cleanupCount).toBe(2);
     expect(subscriptionCounts.activeCount).toBe(0);
     expect(subscriptionCounts.stopCount).toBe(2);
-  });
-});
+  }),
+);
 
 function ReadState(props: {
   state: State;

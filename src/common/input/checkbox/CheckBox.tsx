@@ -1,6 +1,5 @@
-import { Flex } from "@src/common/flex/flex";
-import { PropsWithChildren } from "react";
-import "@src/common/input/checkbox/CheckBox.css";
+import type { PropsWithChildren } from "react";
+import "./CheckBox.css";
 
 export function CheckBox(
   props: PropsWithChildren<{
@@ -9,18 +8,13 @@ export function CheckBox(
   }>,
 ) {
   return (
-    <Flex
-      direction="row"
-      width="fit-content"
-      height="fit-content"
-      align="center"
-      justify="center"
-      className="checkbox-container"
-      gap={4}
-      onClick={() => props.onChange?.(!props.checked)}
-    >
-      <div className="checkbox">{props.checked ? "X" : ""}</div>
+    <label className="checkbox-container">
+      <input
+        type="checkbox"
+        checked={props.checked ?? false}
+        onChange={(event) => props.onChange?.(event.currentTarget.checked)}
+      />
       {props.children}
-    </Flex>
+    </label>
   );
 }

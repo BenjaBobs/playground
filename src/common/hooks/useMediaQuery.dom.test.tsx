@@ -33,13 +33,13 @@ test("behavior shares the viewport pool while presentation needs no React commit
   }
 
   try {
-    await runWithReactDom((client) => {
+    await runWithReactDom(async (client) => {
       const viewport = new LayoutViewport(queries, document.body.classList);
       viewport.initialize();
 
       try {
         // Act
-        client.render(
+        await client.render(
           <StrictMode>
             <ServiceProvider services={services}>
               <Presentation />
@@ -67,7 +67,7 @@ test("behavior shares the viewport pool while presentation needs no React commit
         expect(presentationRenders).toBe(initialPresentationRenders);
 
         // Act
-        client.unmount();
+        await client.unmount();
 
         // Assert: viewport listeners survive React subscriber disposal.
         expect(browser.getListenerCount()).toBe(2);

@@ -26,7 +26,7 @@ test("restores globals and unmounts after an async test body rejects", async () 
   // Act & Assert
   await expect(
     runWithReactDom(async (client) => {
-      client.render(<Probe />);
+      await client.render(<Probe />);
       await Promise.resolve();
       expect(client.getText()).toBe("mounted");
       expect(cleanupCount).toBe(0);

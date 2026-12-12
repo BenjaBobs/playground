@@ -16,10 +16,7 @@ export function Dropdown(
     <div
       style={props.style}
       className="dropdown"
-      onClick={(evt) => {
-        evt.preventDefault();
-        evt.stopPropagation();
-      }}
+      onClick={(evt) => evt.stopPropagation()}
       onMouseEnter={() => {
         if (trigger === "hover") {
           setIsOpen(true);

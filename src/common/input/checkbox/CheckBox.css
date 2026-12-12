@@ -1,10 +1,33 @@
 .checkbox-container {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 4px;
   cursor: pointer;
 }
-.checkbox-container .checkbox {
-  border: 1px solid black;
-  border-radius: 4px;
-  height: 1em;
+
+.checkbox-container > input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: content-box;
   width: 1em;
-  line-height: 1em;
+  height: 1em;
+  margin: 0;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: inherit;
+}
+
+.checkbox-container > input:checked::before {
+  content: "X";
+}
+
+.checkbox-container > input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
 }
