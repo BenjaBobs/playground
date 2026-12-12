@@ -249,9 +249,9 @@ test(
 
 function getKanaTable(scope: Element): Element {
   const table = scope.querySelector('[data-page="kana"] .kana-table');
-  expect(table).not.toBeNull();
+  if (!table) throw new Error("Missing kana table");
 
-  return table!;
+  return table;
 }
 
 function getCell(
@@ -264,7 +264,10 @@ function getCell(
   const pageTables = scope.querySelectorAll(`[data-page="${page}"] table`);
   const result =
     pageTables[table]?.querySelectorAll("tbody tr")[row - 1]?.children[column];
-  expect(result).toBeDefined();
+  if (!result)
+    throw new Error(
+      `Missing ${page} cell: table ${table}, row ${row}, column ${column}`,
+    );
 
-  return result!;
+  return result;
 }

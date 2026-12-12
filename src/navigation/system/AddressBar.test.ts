@@ -112,11 +112,12 @@ test("back and forward distinguish repeated URLs and deduplicate traversal event
   }
 });
 
-test.each([null, 0, false, "saved", [1, 2]])(
+// Arrange
+test.each([null, 0, false, "saved", [1, 2]].map((state) => ({ state })))(
   "non-record application history state is retained in the reserved envelope: %j",
-  (state) => {
+  (row) => {
     // Arrange
-    const browser = createWindowFake("/a", state);
+    const browser = createWindowFake("/a", row.state);
     const addressBar = new AddressBar(browser, createRuntimeFake().createId);
 
     try {
@@ -127,7 +128,7 @@ test.each([null, 0, false, "saved", [1, 2]])(
       expect(browser.history.state).toMatchObject({
         __playgroundNavigation: {
           owner: "playground/router",
-          applicationState: state,
+          applicationState: row.state,
         },
       });
     } finally {

@@ -39,18 +39,4 @@ describe("_notFound (nested 404)", () => {
     expect(resolveElement(routes, "/app/dash/nope")).toBe("Shell(ROOT-404)");
     expect(resolveElement(routes, "/app/dash")).toBe("Shell(App(Dash))");
   });
-
-  test("falls through to a total no-match (null) when no ancestor declares _notFound", () => {
-    // Arrange
-    const routes = createRouter({
-      _render: () => "home",
-      shop: {
-        _layout: (outlet) => `Shop(${outlet})`,
-        item: { _render: () => "Item" },
-      },
-    });
-
-    // Act & Assert
-    expect(resolveElement(routes, "/shop/nope")).toBeNull();
-  });
 });

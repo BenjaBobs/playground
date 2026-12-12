@@ -37,7 +37,7 @@ describe("kana transliteration", () => {
     expect(katakanaFromHiragana).toBe(katakana);
   });
 
-  test("returns all scripts in romaji, hiragana, katakana order", () => {
+  test("returns all scripts in romaji, hiragana, katakana order without browser globals", () => {
     // Arrange
     const input = "あアa";
 
@@ -45,6 +45,7 @@ describe("kana transliteration", () => {
     const actual = KanaUtils.toAll(input);
 
     // Assert
+    expect(typeof window).toBe("undefined");
     expect(actual).toEqual(["aaa", "あああ", "アアア"]);
   });
 
@@ -63,18 +64,6 @@ describe("kana transliteration", () => {
       expect(katakana).toBe(input);
     },
   );
-
-  test("can be imported without browser globals", () => {
-    // Arrange
-    const input = "かな";
-
-    // Act
-    const romaji = KanaUtils.toRomaji(input);
-
-    // Assert
-    expect(typeof window).toBe("undefined");
-    expect(romaji).toBe("kana");
-  });
 });
 
 describe("kana diacritics", () => {

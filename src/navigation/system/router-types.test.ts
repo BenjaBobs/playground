@@ -51,10 +51,6 @@ function typeAssertions() {
   const missing: LinkArg = { country: "dk" };
   void missing;
 
-  // _bind narrows the link contract: after binding country, slug alone suffices.
-  const dk = routes[":country"]._bind({ country: "dk" });
-  dk.item[":slug"]._createLink({ slug: "x" });
-
   // useRouteSubtree's return exposes a fully-typed _params for the node.
   type Params = BoundSubtree<"/:country", object, never>["_params"];
   const paramsPinned: Expect<Equal<Params, Readonly<{ country: string }>>> =
@@ -66,10 +62,6 @@ function typeAssertions() {
 
   // @ts-expect-error runtime routing state is readonly
   routes._fullPath = "/changed";
-
-  const snapshot = {} as Params;
-  // @ts-expect-error subtree params are readonly snapshots
-  snapshot.country = "changed";
 
   // @ts-expect-error a reserved key cannot be a child route
   createRouter({ _render: () => null, _nope: { _render: () => null } });

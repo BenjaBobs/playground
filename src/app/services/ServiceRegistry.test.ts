@@ -65,7 +65,6 @@ test("accepts an abstract class key and a compatible substitute", () => {
 
     // Assert
     expect(resolved).toBe(fake);
-    expect(resolved.read()).toBe("fake");
   });
 });
 

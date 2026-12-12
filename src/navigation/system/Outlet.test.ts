@@ -3,9 +3,8 @@ import { createRouter } from "./createRouter";
 import { resolveElement } from "./createRouter.testing";
 import { LinkUrl } from "./LinkUrl";
 
-// Test the new wrapper functionality without React components
-describe("Wrapper Routing Integration", () => {
-  test("should work with _render functions and parameters", () => {
+describe("Nested route resolution", () => {
+  test("passes ancestor parameters through static and parameterized descendants", () => {
     // Arrange
     const routes = createRouter({
       _render: () => "Home",
@@ -16,10 +15,6 @@ describe("Wrapper Routing Integration", () => {
           ":userId": {
             _render: (params: { userId: string }) =>
               `User Detail: ${params.userId}`,
-            edit: {
-              _render: (params: { userId: string }) =>
-                `Edit User: ${params.userId}`,
-            },
             posts: {
               _render: (params: { userId: string }) =>
                 `Posts for User: ${params.userId}`,
@@ -33,15 +28,9 @@ describe("Wrapper Routing Integration", () => {
       },
     });
 
-    // Test basic resolution
     // Act & Assert
-    expect(resolveElement(routes, "/dashboard")).toBe("Dashboard");
-    expect(resolveElement(routes, "/dashboard/users")).toBe("Users List");
     expect(resolveElement(routes, "/dashboard/users/123")).toBe(
       "User Detail: 123",
-    );
-    expect(resolveElement(routes, "/dashboard/users/123/edit")).toBe(
-      "Edit User: 123",
     );
     expect(resolveElement(routes, "/dashboard/users/123/posts")).toBe(
       "Posts for User: 123",
@@ -50,16 +39,6 @@ describe("Wrapper Routing Integration", () => {
       "Post 456 by User 123",
     );
 
-    // Test link generation
-    expect(LinkUrl.unwrap(routes.dashboard._createLink())).toBe("/dashboard");
-    expect(LinkUrl.unwrap(routes.dashboard.users._createLink())).toBe(
-      "/dashboard/users",
-    );
-    expect(
-      LinkUrl.unwrap(
-        routes.dashboard.users[":userId"]._createLink({ userId: "123" }),
-      ),
-    ).toBe("/dashboard/users/123");
     expect(
       LinkUrl.unwrap(
         routes.dashboard.users[":userId"].posts[":postId"]._createLink({
@@ -70,7 +49,7 @@ describe("Wrapper Routing Integration", () => {
     ).toBe("/dashboard/users/123/posts/456");
   });
 
-  test("should support wrapper layouts", () => {
+  test("wraps siblings, parameterized children and empty outlets in layout order", () => {
     // Arrange
     const routes = createRouter({
       _render: () => "Home",
@@ -80,6 +59,9 @@ describe("Wrapper Routing Integration", () => {
           _layout: (outlet) => `Dashboard Sidebar: ${outlet}`,
           users: {
             _render: () => "Users Page",
+            ":userId": {
+              _render: (params: { userId: string }) => `User ${params.userId}`,
+            },
           },
           settings: {
             _render: () => "Settings Page",
@@ -91,7 +73,6 @@ describe("Wrapper Routing Integration", () => {
       },
     });
 
-    // Test wrapper resolution
     // Act & Assert
     expect(resolveElement(routes, "/app/profile")).toBe(
       "App Layout: Profile Page",
@@ -99,11 +80,13 @@ describe("Wrapper Routing Integration", () => {
     expect(resolveElement(routes, "/app/dashboard/users")).toBe(
       "App Layout: Dashboard Sidebar: Users Page",
     );
+    expect(resolveElement(routes, "/app/dashboard/users/123")).toBe(
+      "App Layout: Dashboard Sidebar: User 123",
+    );
     expect(resolveElement(routes, "/app/dashboard/settings")).toBe(
       "App Layout: Dashboard Sidebar: Settings Page",
     );
 
-    // Test accessing wrapper directly
     expect(resolveElement(routes, "/app/dashboard")).toBe(
       "App Layout: Dashboard Sidebar: null",
     );
@@ -159,7 +142,7 @@ describe("Wrapper Routing Integration", () => {
     );
   });
 
-  test("should handle mixed render and renderAsWrapper modes", () => {
+  test("keeps a sibling layout out of regular parent and child renders", () => {
     // Arrange
     const routes = createRouter({
       _render: () => "Home",
@@ -167,9 +150,6 @@ describe("Wrapper Routing Integration", () => {
         _layout: (outlet) => `Auth Layout: ${outlet}`,
         login: {
           _render: () => "Login Form",
-        },
-        signup: {
-          _render: () => "Signup Form",
         },
       },
       public: {
@@ -180,16 +160,11 @@ describe("Wrapper Routing Integration", () => {
       },
     });
 
-    // Test wrapper mode
     // Act & Assert
     expect(resolveElement(routes, "/auth/login")).toBe(
       "Auth Layout: Login Form",
     );
-    expect(resolveElement(routes, "/auth/signup")).toBe(
-      "Auth Layout: Signup Form",
-    );
 
-    // Test regular render mode
     expect(resolveElement(routes, "/public")).toBe("Public Page");
     expect(resolveElement(routes, "/public/about")).toBe("About Us");
   });

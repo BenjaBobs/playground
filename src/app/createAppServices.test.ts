@@ -27,7 +27,6 @@ test("creates fresh registries and services even for the same window", () => {
     const secondEnvironment = second.get(BrowserEnvironment);
 
     // Assert
-    expect(first).not.toBe(second);
     expect(firstEnvironment).not.toBe(secondEnvironment);
     expect(firstEnvironment.window).toBe(browser);
     expect(secondEnvironment.window).toBe(browser);

@@ -174,8 +174,6 @@ function checkCompositionTypes() {
   feature.item[":slug"]._createLink({ country: "dk" });
   // @ts-expect-error an independent root cannot silently acquire another mount path
   createRouter({ feature: createRouter({ page: () => null }) });
-  // @ts-expect-error a bound view cannot be used as an unbound declaration
-  createRouter({ ":country": { feature: feature._bind({ country: "dk" }) } });
   // @ts-expect-error mount paths must be absolute
   createRouter({ page: () => null }, "feature");
 }

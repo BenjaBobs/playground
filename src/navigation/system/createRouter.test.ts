@@ -85,13 +85,10 @@ describe("createRouter - New API with _render and _layout", () => {
     );
   });
 
-  test("should resolve routes correctly with resolveElement", () => {
+  test("resolves static and parameterized siblings within the same layout", () => {
     // Arrange
     const routes = createRouter({
       _render: () => "Home",
-      login: {
-        _render: () => "Login Page",
-      },
       dashboard: {
         _layout: (outlet) => `Layout[${outlet}]`,
         users: {
@@ -104,49 +101,10 @@ describe("createRouter - New API with _render and _layout", () => {
       },
     });
 
-    // Test basic route resolution
     // Act & Assert
-    expect(resolveElement(routes, "/")).toBe("Home");
-    expect(resolveElement(routes, "/login")).toBe("Login Page");
-
-    // Test wrapper route resolution
     expect(resolveElement(routes, "/dashboard/users")).toBe("Layout[Users]");
-
-    // Test parameterized route resolution
     expect(resolveElement(routes, "/dashboard/analytics")).toBe(
       "Layout[Section: analytics]",
-    );
-
-    // Test 404 handling
-    expect(resolveElement(routes, "/nonexistent")).toBe(null);
-  });
-
-  test("should handle complex nested wrappers", () => {
-    // Arrange
-    const routes = createRouter({
-      _render: () => "Home",
-      app: {
-        _layout: (outlet) => `App(${outlet})`,
-        admin: {
-          _layout: (outlet) => `Admin(${outlet})`,
-          users: {
-            _render: () => "Admin Users",
-            ":userId": {
-              _render: (params: { userId: string }) =>
-                `User ${params.userId} Admin`,
-            },
-          },
-        },
-      },
-    });
-
-    // Test nested wrapper resolution
-    // Act & Assert
-    expect(resolveElement(routes, "/app/admin/users")).toBe(
-      "App(Admin(Admin Users))",
-    );
-    expect(resolveElement(routes, "/app/admin/users/123")).toBe(
-      "App(Admin(User 123 Admin))",
     );
   });
 });

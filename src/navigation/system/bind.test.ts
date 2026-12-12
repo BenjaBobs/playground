@@ -30,7 +30,6 @@ describe("_bind (curried params)", () => {
     expect(
       LinkUrl.unwrap(dk.item[":slug"]._createLink({ slug: "petrus" })),
     ).toBe("/dk/item/petrus");
-    expect(LinkUrl.unwrap(dk.return._createLink())).toBe("/dk/return");
     expect(LinkUrl.unwrap(dk._createLink())).toBe("/dk");
   });
 

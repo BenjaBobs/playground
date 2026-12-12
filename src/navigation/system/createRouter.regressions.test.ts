@@ -276,23 +276,30 @@ describe("matching failure boundaries", () => {
     ]);
   });
 
-  test("returns no element and no active chain for total no-match at any depth", () => {
-    // Arrange
-    const routes = createRouter({
-      _layout: (outlet) => `Root(${outlet})`,
-      item: { ":slug": () => null },
-    });
+  // Arrange
+  test.each(["/missing", "/shop/missing", "/shop/item/book/missing"])(
+    "clears the element and active chain on an unhandled miss at %s",
+    (path) => {
+      // Arrange
+      const routes = createRouter({
+        _render: () => "home",
+        shop: {
+          _layout: (outlet) => `Shop(${outlet})`,
+          item: { ":slug": () => null },
+        },
+      });
 
-    // Act
-    const resolution = resolveRoute(routes, "/item/book/missing");
+      // Act
+      const resolution = resolveRoute(routes, path);
 
-    // Assert
-    expect(resolution).toEqual({
-      element: null,
-      activeRoutes: [],
-      matched: false,
-    });
-  });
+      // Assert
+      expect(resolution).toEqual({
+        element: null,
+        activeRoutes: [],
+        matched: false,
+      });
+    },
+  );
 
   test("distinguishes a null 404 and a null leaf from total no-match", () => {
     // Arrange

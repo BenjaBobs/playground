@@ -198,8 +198,13 @@ test("breadcrumb choices switch levels and dismiss with Escape, outside input or
     expect(app.client.container.ownerDocument.activeElement).toBe(pageToggle);
     expect(app.addressBar.path).toBe("/playground/japanese/kana");
 
-    // Act
+    // Act: Escape must leave the trigger usable.
     await app.client.click(kanaMenu);
+
+    // Assert
+    expect(pageToggle.getAttribute("aria-expanded")).toBe("true");
+
+    // Act
     await app.client.click(kanaMenu);
 
     // Assert
